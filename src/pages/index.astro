@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { base } from '../lib/paths';
+
+const ingredients = await getCollection('ingredients');
+const recipes = await getCollection('recipes');
+
+const roles = [
+  { key: 'kitchen', label: 'キッチン', icon: '🔪', desc: '料理・ドリンクの調理を担当。注文をさばき続ける。' },
+  { key: 'hall', label: 'ホール', icon: '🍽️', desc: '提供とお皿洗い。バッシングでお客さんを回転させる。' },
+  { key: 'farm', label: 'ファーム', icon: '🌱', desc: '畑で野菜を栽培。料理のベースを支える縁の下の力持ち。' },
+  { key: 'treasure', label: 'トレジャー', icon: '🗺️', desc: '釣り・採集・ペットのお世話でマップを駆け回る。' },
+];
+---
+<BaseLayout title="トップ">
+  <section class="hero">
+    <p class="eyebrow">非公式ファンサイト・簡易攻略ノート</p>
+    <h1 class="hero-title">リップルアイランド<br />カイルとキャルのレストラン</h1>
+    <p class="hero-lead">
+      島の料理人カイルたちと一緒にレストランを切り盛りする、協力クッキングアクション。
+      このサイトでは<strong>食材</strong>と<strong>レシピ</strong>を中心に、遊びながら集めた情報を整理していきます。
+    </p>
+    <div class="hero-links">
+      <a class="btn btn-primary" href={`${base}/ingredients/`}>🍅 食材図鑑を見る（{ingredients.length}）</a>
+      <a class="btn btn-secondary" href={`${base}/recipes/`}>🍳 レシピ帳を見る（{recipes.length}）</a>
+    </div>
+  </section>
+
+  <section class="roles">
+    <h2>4つの役割</h2>
+    <p class="section-lead">ステージ開始時にランダムで割り振られる役割。食材はファームとトレジャーが集め、キッチンとホールがお客さんに届けます。</p>
+    <div class="role-grid">
+      {roles.map((r) => (
+        <div class={`role-card ${r.key}`}>
+          <span class="role-icon">{r.icon}</span>
+          <h3>{r.label}</h3>
+          <p>{r.desc}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="note">
+    <p>
+      📝 まだ立ち上げたばかりのサイトです。食材・レシピのページは
+      <code>src/content/ingredients</code> と <code>src/content/recipes</code>
+      にMarkdownファイルを追加するだけで増やせます。
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding: 20px 0 40px;
+    text-align: center;
+  }
+  .hero-title {
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    margin: 10px 0 18px;
+  }
+  .hero-lead {
+    max-width: 620px;
+    margin: 0 auto 26px;
+    color: var(--ink-soft);
+  }
+  .hero-links {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-decoration: none;
+    padding: 12px 22px;
+    border-radius: 999px;
+    display: inline-block;
+    box-shadow: 0 4px 0 var(--shadow);
+    transition: transform 0.15s ease;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+  }
+  .btn-primary {
+    background: var(--coral);
+    color: var(--white);
+  }
+  .btn-secondary {
+    background: var(--white);
+    color: var(--ink);
+    border: 2px solid var(--paper-line);
+  }
+
+  .roles {
+    margin-top: 20px;
+  }
+  .section-lead {
+    color: var(--ink-soft);
+    max-width: 640px;
+  }
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .role-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 20px;
+    border: 2px solid var(--paper-line);
+    border-top: 6px solid transparent;
+  }
+  .role-card.kitchen { border-top-color: var(--coral); }
+  .role-card.hall { border-top-color: var(--butter); }
+  .role-card.farm { border-top-color: var(--leaf); }
+  .role-card.treasure { border-top-color: var(--sea); }
+  .role-icon {
+    font-size: 1.6rem;
+  }
+  .role-card h3 {
+    margin: 8px 0 6px;
+    font-size: 1.05rem;
+  }
+  .role-card p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+  }
+
+  .note {
+    margin: 48px 0 20px;
+    background: var(--butter-soft);
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-size: 0.85rem;
+    color: #6b4a00;
+  }
+  .note code {
+    background: rgba(0,0,0,0.06);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: var(--font-data);
+  }
+</style>

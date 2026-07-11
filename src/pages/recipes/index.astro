@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RecipeCard from '../../components/RecipeCard.astro';
+import { getCollection } from 'astro:content';
+
+const recipes = (await getCollection('recipes')).sort((a, b) => a.data.difficulty - b.data.difficulty);
+---
+<BaseLayout title="レシピ帳" description="リップルアイランドのレシピ一覧">
+  <p class="eyebrow">Recipes</p>
+  <h1>レシピ帳</h1>
+  <p class="lead">お客さんに提供する料理のレシピをまとめています。★の数はおおまかな難易度の目安です。</p>
+
+  <div class="grid">
+    {recipes.map((r) => (
+      <RecipeCard
+        slug={r.slug}
+        name={r.data.name}
+        icon={r.data.icon}
+        description={r.data.description}
+        difficulty={r.data.difficulty}
+        ingredientCount={r.data.ingredients.length}
+      />
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .lead {
+    color: var(--ink-soft);
+    margin-bottom: 26px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px 18px;
+  }
+</style>

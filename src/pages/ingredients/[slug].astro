@@ -1,0 +1,128 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, getEntry } from 'astro:content';
+import { base } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const ingredients = await getCollection('ingredients');
+  return ingredients.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await entry.render();
+const { name, icon, source, category, howToGet } = entry.data;
+const roleLabel = source === 'farm' ? 'ファーム' : 'トレジャー';
+
+// この食材を使うレシピを逆引き
+const allRecipes = await getCollection('recipes');
+const usedIn = allRecipes.filter((r) =>
+  r.data.ingredients.some((ing) => ing.item.id === entry.id)
+);
+---
+<BaseLayout title={name} description={`${name}の入手方法と使用レシピ`}>
+  <a class="back" href={`${base}/ingredients/`}>← 食材図鑑に戻る</a>
+
+  <div class="detail-head">
+    <span class="detail-icon">{icon}</span>
+    <div>
+      <h1>{name}</h1>
+      <div class="tags">
+        <span class={`role-tag ${source}`}><span class="dot"></span>{roleLabel}</span>
+        <span class="category-tag">{category}</span>
+      </div>
+    </div>
+  </div>
+
+  {howToGet && (
+    <section class="box">
+      <h2>入手方法</h2>
+      <p>{howToGet}</p>
+    </section>
+  )}
+
+  <section class="box">
+    <h2>メモ</h2>
+    <Content />
+  </section>
+
+  <section class="box">
+    <h2>この食材を使うレシピ（{usedIn.length}）</h2>
+    {usedIn.length === 0 ? (
+      <p class="empty">まだ登録されているレシピはありません。</p>
+    ) : (
+      <ul class="used-list">
+        {usedIn.map((r) => (
+          <li>
+            <a href={`${base}/recipes/${r.slug}/`}>{r.data.icon} {r.data.name}</a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .back {
+    display: inline-block;
+    margin-bottom: 20px;
+    font-family: var(--font-data);
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .back:hover { text-decoration: underline; }
+  .detail-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .detail-icon {
+    font-size: 3rem;
+  }
+  .tags {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .category-tag {
+    font-family: var(--font-data);
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    background: var(--paper-line);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .box {
+    background: var(--white);
+    border: 2px solid var(--paper-line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .box h2 {
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+  }
+  .empty {
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+  }
+  .used-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .used-list a {
+    text-decoration: none;
+    color: var(--coral);
+    font-weight: 500;
+  }
+  .used-list a:hover { text-decoration: underline; }
+</style>

@@ -1,0 +1,115 @@
+---
+import { base } from '../lib/paths';
+const path = Astro.url.pathname;
+function isActive(href: string) {
+  if (href === base + '/') return path === base + '/' || path === base;
+  return path.startsWith(href);
+}
+const links = [
+  { href: `${base}/`, label: 'トップ' },
+  { href: `${base}/ingredients/`, label: '食材図鑑' },
+  { href: `${base}/recipes/`, label: 'レシピ帳' },
+];
+---
+<header class="signboard">
+  <div class="container signboard-inner">
+    <a class={`brand`} href={`${base}/`}>
+      <span class="brand-icon">🏝️</span>
+      <span class="brand-text">
+        <span class="brand-title">リップルアイランド 攻略ノート</span>
+        <span class="brand-sub">カイルとキャルのレストラン</span>
+      </span>
+    </a>
+    <nav class="links" aria-label="サイト内ナビゲーション">
+      {links.map((l) => (
+        <a href={l.href} class={isActive(l.href) ? 'active' : ''}>{l.label}</a>
+      ))}
+    </nav>
+  </div>
+</header>
+
+<style>
+  .signboard {
+    position: relative;
+    background: linear-gradient(180deg, #6b4a34, #573a28);
+    border-bottom: 6px solid #3f2a1c;
+    padding-top: 14px;
+  }
+  .signboard::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 900px;
+    height: 6px;
+    border-radius: 3px;
+    background: repeating-linear-gradient(
+      90deg,
+      #cbb27a 0 22px,
+      transparent 22px 40px
+    );
+    opacity: 0.6;
+  }
+  .signboard-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 10px;
+    padding-bottom: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--cream);
+  }
+  .brand-icon {
+    font-size: 1.8rem;
+    filter: drop-shadow(0 2px 0 rgba(0,0,0,0.25));
+  }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+  .brand-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.05rem;
+  }
+  .brand-sub {
+    font-family: var(--font-data);
+    font-size: 0.72rem;
+    color: #e8d9c2;
+    letter-spacing: 0.03em;
+  }
+  .links {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .links a {
+    text-decoration: none;
+    color: #f3e6d3;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.92rem;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .links a:hover {
+    background: rgba(255,255,255,0.14);
+    transform: translateY(-1px);
+  }
+  .links a.active {
+    background: var(--butter);
+    color: #4a2e00;
+  }
+</style>

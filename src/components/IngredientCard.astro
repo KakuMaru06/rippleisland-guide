@@ -1,0 +1,70 @@
+---
+import { base } from '../lib/paths';
+
+interface Props {
+  slug: string;
+  name: string;
+  icon: string;
+  source: 'farm' | 'treasure';
+  category: string;
+}
+const { slug, name, icon, source, category } = Astro.props;
+const roleLabel = source === 'farm' ? 'ファーム' : 'トレジャー';
+---
+<a class="jar" href={`${base}/ingredients/${slug}/`}>
+  <span class="jar-lid" aria-hidden="true"></span>
+  <span class="jar-icon">{icon}</span>
+  <span class="jar-name">{name}</span>
+  <span class="jar-category">{category}</span>
+  <span class={`role-tag ${source}`}><span class="dot"></span>{roleLabel}</span>
+</a>
+
+<style>
+  .jar {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--white);
+    border-radius: 14px 14px 20px 20px;
+    padding: 26px 14px 16px;
+    box-shadow: 0 6px 0 var(--shadow);
+    border: 2px solid var(--paper-line);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .jar:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 0 var(--shadow);
+  }
+  .jar-lid {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 46%;
+    height: 12px;
+    background: #b8895a;
+    border-radius: 6px;
+  }
+  .jar-icon {
+    font-size: 2.1rem;
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+  .jar-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.98rem;
+  }
+  .jar-category {
+    font-family: var(--font-data);
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+  }
+  .jar .role-tag {
+    margin-top: 6px;
+  }
+</style>

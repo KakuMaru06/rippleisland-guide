@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import IngredientCard from '../../components/IngredientCard.astro';
+import { getCollection } from 'astro:content';
+
+const all = await getCollection('ingredients');
+const farm = all.filter((i) => i.data.source === 'farm');
+const treasure = all.filter((i) => i.data.source === 'treasure');
+---
+<BaseLayout title="食材図鑑" description="リップルアイランドの食材一覧">
+  <p class="eyebrow">Ingredients</p>
+  <h1>食材図鑑</h1>
+  <p class="lead">ファームとトレジャー、それぞれの役割が集める食材をまとめています。</p>
+
+  <h2 class="group-title farm-title">🌱 ファームで集める食材</h2>
+  <div class="grid">
+    {farm.map((i) => (
+      <IngredientCard
+        slug={i.slug}
+        name={i.data.name}
+        icon={i.data.icon}
+        source={i.data.source}
+        category={i.data.category}
+      />
+    ))}
+  </div>
+
+  <h2 class="group-title treasure-title">🗺️ トレジャーで集める食材</h2>
+  <div class="grid">
+    {treasure.map((i) => (
+      <IngredientCard
+        slug={i.slug}
+        name={i.data.name}
+        icon={i.data.icon}
+        source={i.data.source}
+        category={i.data.category}
+      />
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .lead {
+    color: var(--ink-soft);
+    margin-bottom: 30px;
+  }
+  .group-title {
+    font-size: 1.1rem;
+    margin: 30px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 3px dashed var(--paper-line);
+  }
+  .farm-title { color: var(--leaf); }
+  .treasure-title { color: var(--sea); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px;
+  }
+</style>

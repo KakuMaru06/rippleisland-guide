@@ -1,0 +1,75 @@
+---
+import { base } from '../lib/paths';
+
+interface Props {
+  slug: string;
+  name: string;
+  icon: string;
+  description?: string;
+  difficulty: number;
+  ingredientCount: number;
+}
+const { slug, name, icon, description, difficulty, ingredientCount } = Astro.props;
+const stars = '★'.repeat(difficulty) + '☆'.repeat(3 - difficulty);
+---
+<a class="ticket" href={`${base}/recipes/${slug}/`}>
+  <span class="ticket-clip" aria-hidden="true"></span>
+  <div class="ticket-head">
+    <span class="ticket-icon">{icon}</span>
+    <span class="stars">{stars}</span>
+  </div>
+  <h3 class="ticket-name">{name}</h3>
+  {description && <p class="ticket-desc">{description}</p>}
+  <p class="ticket-meta">材料 {ingredientCount} 種</p>
+</a>
+
+<style>
+  .ticket {
+    position: relative;
+    display: block;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--white);
+    border: 2px dashed var(--paper-line);
+    border-radius: 4px;
+    padding: 22px 18px 16px;
+    box-shadow: 3px 4px 0 var(--shadow);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .ticket:hover {
+    transform: rotate(-0.6deg) translateY(-2px);
+    box-shadow: 4px 6px 0 var(--shadow);
+  }
+  .ticket-clip {
+    position: absolute;
+    top: -10px;
+    left: 20px;
+    width: 22px;
+    height: 16px;
+    background: var(--sea);
+    border-radius: 3px;
+  }
+  .ticket-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ticket-icon {
+    font-size: 1.7rem;
+  }
+  .ticket-name {
+    margin: 8px 0 4px;
+    font-size: 1.05rem;
+  }
+  .ticket-desc {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    margin: 0 0 8px;
+  }
+  .ticket-meta {
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    color: var(--coral);
+    margin: 0;
+  }
+</style>

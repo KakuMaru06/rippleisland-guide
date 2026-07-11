@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, getEntry } from 'astro:content';
+import { base } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const recipes = await getCollection('recipes');
+  return recipes.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await entry.render();
+const { name, icon, difficulty, ingredients, tips } = entry.data;
+const stars = '★'.repeat(difficulty) + '☆'.repeat(3 - difficulty);
+
+// 材料の詳細（食材コレクションから解決）
+const resolvedIngredients = await Promise.all(
+  ingredients.map(async (ing) => {
+    const item = await getEntry(ing.item);
+    return { amount: ing.amount, item };
+  })
+);
+---
+<BaseLayout title={name} description={entry.data.description}>
+  <a class="back" href={`${base}/recipes/`}>← レシピ帳に戻る</a>
+
+  <div class="ticket-detail">
+    <span class="clip" aria-hidden="true"></span>
+    <div class="ticket-head">
+      <span class="icon">{icon}</span>
+      <div>
+        <h1>{name}</h1>
+        <p class="stars">{stars}</p>
+      </div>
+    </div>
+    {entry.data.description && <p class="desc">{entry.data.description}</p>}
+
+    <h2>材料</h2>
+    <ul class="ingredient-list">
+      {resolvedIngredients.map(({ item, amount }) => (
+        <li>
+          <a class={`role-tag ${item.data.source}`} href={`${base}/ingredients/${item.slug}/`}>
+            <span class="dot"></span>{item.data.icon} {item.data.name}
+          </a>
+          {amount && <span class="amount">{amount}</span>}
+        </li>
+      ))}
+    </ul>
+
+    <div class="content">
+      <Content />
+    </div>
+
+    {tips && (
+      <div class="tips">
+        <h2>💡 攻略メモ</h2>
+        <p>{tips}</p>
+      </div>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .back {
+    display: inline-block;
+    margin-bottom: 20px;
+    font-family: var(--font-data);
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .back:hover { text-decoration: underline; }
+
+  .ticket-detail {
+    position: relative;
+    background: var(--white);
+    border: 2px dashed var(--paper-line);
+    border-radius: 6px;
+    padding: 28px 26px 26px;
+    max-width: 640px;
+  }
+  .clip {
+    position: absolute;
+    top: -12px;
+    left: 30px;
+    width: 26px;
+    height: 20px;
+    background: var(--sea);
+    border-radius: 3px;
+  }
+  .ticket-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .icon {
+    font-size: 2.4rem;
+  }
+  .ticket-head h1 {
+    margin: 0 0 4px;
+    font-size: 1.4rem;
+  }
+  .desc {
+    color: var(--ink-soft);
+    margin: 14px 0 0;
+  }
+  h2 {
+    font-size: 0.95rem;
+    margin: 24px 0 10px;
+  }
+  .ingredient-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ingredient-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .amount {
+    font-family: var(--font-data);
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+  .content {
+    margin-top: 18px;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+  .tips {
+    margin-top: 22px;
+    background: var(--butter-soft);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .tips h2 {
+    margin-top: 0;
+    color: #6b4a00;
+  }
+  .tips p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #6b4a00;
+  }
+</style>

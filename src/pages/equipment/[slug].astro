@@ -1,0 +1,169 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, getEntries } from 'astro:content';
+import { base } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const equipment = await getCollection('equipment');
+  return equipment.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await entry.render();
+const { name, icon, action, actionEn, description, examples } = entry.data;
+
+// 対応素材（食材コレクションから解決）
+const materials = entry.data.materials ? await getEntries(entry.data.materials) : [];
+
+// この器具を使うレシピを逆引き
+const allRecipes = await getCollection('recipes');
+const usedIn = allRecipes.filter((r) =>
+  (r.data.equipment ?? []).some((eq) => eq.slug === entry.slug)
+);
+---
+<BaseLayout title={name} description={`${name}の使い方と対応素材・レシピ`}>
+  <a class="back" href={`${base}/equipment/`}>← 置物図鑑に戻る</a>
+
+  <div class="detail-head">
+    <span class="detail-icon">{icon}</span>
+    <div>
+      <h1>{name}</h1>
+      <div class="tags">
+        <span class="action-tag">{action}{actionEn ? ` (${actionEn})` : ''}</span>
+      </div>
+    </div>
+  </div>
+
+  {description && (
+    <section class="box">
+      <h2>この器具について</h2>
+      <p>{description}</p>
+    </section>
+  )}
+
+  {examples && examples.length > 0 && (
+    <section class="box">
+      <h2>加工例</h2>
+      <ul class="example-list">
+        {examples.map((ex) => <li>{ex}</li>)}
+      </ul>
+    </section>
+  )}
+
+  <section class="box">
+    <h2>対応素材</h2>
+    {materials.length === 0 ? (
+      <p class="empty">情報未登録です。</p>
+    ) : (
+      <div class="chips">
+        {materials.map((m) => (
+          <a class="chip" href={`${base}/ingredients/${m.slug}/`}>
+            {m.data.icon} {m.data.name}
+          </a>
+        ))}
+      </div>
+    )}
+  </section>
+
+  <section class="box">
+    <h2>メモ</h2>
+    <Content />
+  </section>
+
+  {usedIn.length > 0 && (
+    <section class="box">
+      <h2>この器具を使うレシピ（{usedIn.length}）</h2>
+      <div class="chips">
+        {usedIn.map((r) => (
+          <a class="chip" href={`${base}/recipes/${r.slug}/`}>
+            {r.data.icon} {r.data.name}
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .back {
+    display: inline-block;
+    margin-bottom: 20px;
+    font-family: var(--font-data);
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .back:hover { text-decoration: underline; }
+  .detail-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .detail-icon {
+    font-size: 3rem;
+  }
+  .tags {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .action-tag {
+    font-family: var(--font-data);
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    background: var(--paper-line);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .box {
+    background: var(--white);
+    border: 2px solid var(--paper-line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .box h2 {
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+  }
+  .empty {
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+  }
+  .example-list {
+    margin: 0;
+    padding-left: 1.2em;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--cream);
+    border: 2px solid var(--paper-line);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .chip:hover {
+    transform: translateY(-1px);
+    background: var(--white);
+  }
+</style>

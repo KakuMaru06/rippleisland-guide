@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EquipmentCard from '../../components/EquipmentCard.astro';
+import { getCollection } from 'astro:content';
+
+const all = (await getCollection('equipment')).sort((a, b) =>
+  a.data.name.localeCompare(b.data.name, 'ja')
+);
+---
+<BaseLayout title="置物図鑑" description="リップルアイランドの料理器具（置物）一覧">
+  <p class="eyebrow">Equipment</p>
+  <h1>置物図鑑</h1>
+  <p class="lead">キッチンに置く料理器具の一覧です。食材をこれらの器具で加工して料理を作ります。</p>
+
+  <div class="how-it-works">
+    <p class="how-title">🔧 加工の仕組み</p>
+    <p>
+      食材を器具に置くと、それぞれの器具に応じた「動作」（切る・焼く・混ぜるなど）で加工されます。
+      例えば <strong>包丁＆まな板</strong> にトマトを置いて1回「切る」と<strong>カットトマト</strong>に、
+      2回切ると<strong>トマトのみじん切り</strong>になるなど、動作の回数によって加工結果が変わる器具もあります。
+    </p>
+  </div>
+
+  <div class="grid">
+    {all.map((e) => (
+      <EquipmentCard
+        slug={e.slug}
+        name={e.data.name}
+        icon={e.data.icon}
+        action={e.data.action}
+        actionEn={e.data.actionEn}
+      />
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .lead {
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+  }
+  .how-it-works {
+    background: var(--white);
+    border: 2px dashed var(--paper-line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 30px;
+  }
+  .how-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    margin: 0 0 8px;
+  }
+  .how-it-works p:not(.how-title) {
+    color: var(--ink-soft);
+    line-height: 1.7;
+    margin: 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px;
+  }
+</style>

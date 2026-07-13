@@ -8,6 +8,8 @@ ingredients:
     amount: "1匹"
   - item: "carrot"
     amount: "1個"
+equipment:
+  - frying-pan
 tips: "魚のストックが切れやすいので、トレジャー役と連携して優先度を伝えよう。"
 ---
 

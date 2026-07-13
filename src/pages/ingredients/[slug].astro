@@ -19,7 +19,13 @@ const roleLabel = source === 'farm' ? 'ファーム' : 'トレジャー';
 // この食材を使うレシピを逆引き
 const allRecipes = await getCollection('recipes');
 const usedIn = allRecipes.filter((r) =>
-  r.data.ingredients.some((ing) => ing.item.id === entry.id)
+  r.data.ingredients.some((ing) => ing.item.slug === entry.slug)
+);
+
+// この食材を加工できる器具を逆引き
+const allEquipment = await getCollection('equipment');
+const processedBy = allEquipment.filter((eq) =>
+  (eq.data.materials ?? []).some((m) => m.slug === entry.slug)
 );
 ---
 <BaseLayout title={name} description={`${name}の入手方法と使用レシピ`}>
@@ -47,6 +53,20 @@ const usedIn = allRecipes.filter((r) =>
     <h2>メモ</h2>
     <Content />
   </section>
+
+  {processedBy.length > 0 && (
+    <section class="box">
+      <h2>加工できる器具</h2>
+      <div class="chips">
+        {processedBy.map((eq) => (
+          <a class="chip" href={`${base}/equipment/${eq.slug}/`}>
+            {eq.data.icon} {eq.data.name}
+            <span class="chip-action">{eq.data.action}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
 
   <section class="box">
     <h2>この食材を使うレシピ（{usedIn.length}）</h2>
@@ -125,4 +145,32 @@ const usedIn = allRecipes.filter((r) =>
     font-weight: 500;
   }
   .used-list a:hover { text-decoration: underline; }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--cream);
+    border: 2px solid var(--paper-line);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: transform 0.15s ease;
+  }
+  .chip:hover { transform: translateY(-1px); }
+  .chip-action {
+    font-family: var(--font-data);
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    background: var(--paper-line);
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
 </style>

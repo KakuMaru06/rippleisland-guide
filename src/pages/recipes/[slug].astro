@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getCollection, getEntry } from 'astro:content';
+import { getCollection, getEntry, getEntries } from 'astro:content';
 import { base } from '../../lib/paths';
 
 export async function getStaticPaths() {
@@ -23,6 +23,11 @@ const resolvedIngredients = await Promise.all(
     return { amount: ing.amount, item };
   })
 );
+
+// 使う器具（置物コレクションから解決）
+const resolvedEquipment = entry.data.equipment
+  ? await getEntries(entry.data.equipment)
+  : [];
 ---
 <BaseLayout title={name} description={entry.data.description}>
   <a class="back" href={`${base}/recipes/`}>← レシピ帳に戻る</a>
@@ -49,6 +54,19 @@ const resolvedIngredients = await Promise.all(
         </li>
       ))}
     </ul>
+
+    {resolvedEquipment.length > 0 && (
+      <>
+        <h2>使う器具</h2>
+        <div class="equipment-chips">
+          {resolvedEquipment.map((eq) => (
+            <a class="chip" href={`${base}/equipment/${eq.slug}/`}>
+              {eq.data.icon} {eq.data.name}
+            </a>
+          ))}
+        </div>
+      </>
+    )}
 
     <div class="content">
       <Content />
@@ -130,6 +148,26 @@ const resolvedIngredients = await Promise.all(
     font-size: 0.85rem;
     color: var(--ink-soft);
   }
+  .equipment-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--cream);
+    border: 2px solid var(--paper-line);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: transform 0.15s ease;
+  }
+  .chip:hover { transform: translateY(-1px); }
   .content {
     margin-top: 18px;
     font-size: 0.9rem;

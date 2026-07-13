@@ -8,6 +8,9 @@ ingredients:
     amount: "2個"
   - item: "carrot"
     amount: "1個"
+equipment:
+  - knife-board
+  - pot
 tips: "序盤の注文に多いので、畑をこまめに回して食材を切らさないようにしよう。"
 ---
 

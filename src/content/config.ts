@@ -28,8 +28,22 @@ const recipes = defineCollection({
         amount: z.string().optional(), // 例: "2個"
       })
     ),
+    equipment: z.array(reference('equipment')).optional(), // このレシピで使う器具
     tips: z.string().optional(),
   }),
 });
 
-export const collections = { ingredients, recipes };
+const equipment = defineCollection({
+  type: 'content',
+  schema: z.object({
+    name: z.string(),
+    icon: z.string().default('🍳'),
+    action: z.string(), // 動作名（例: "切る"）
+    actionEn: z.string().optional(), // 英語表記（例: "cut"）
+    description: z.string().optional(),
+    examples: z.array(z.string()).optional(), // 加工例
+    materials: z.array(reference('ingredients')).optional(), // この器具で加工できる素材
+  }),
+});
+
+export const collections = { ingredients, recipes, equipment };

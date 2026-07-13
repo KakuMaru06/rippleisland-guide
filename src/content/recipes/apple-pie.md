@@ -10,6 +10,9 @@ ingredients:
     amount: "2個"
   - item: "egg"
     amount: "1個"
+equipment:
+  - knife-board
+  - oven
 tips: "工程が多いので、キッチン役2人以上での分業がおすすめ。"
 ---
 

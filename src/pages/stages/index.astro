@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StageCard from '../../components/StageCard.astro';
+import { getCollection } from 'astro:content';
+
+const all = await getCollection('stages');
+
+// エピソード1〜6でグループ化（ステージが存在するエピソードのみ）
+const episodes = [1, 2, 3, 4, 5, 6]
+  .map((ep) => ({
+    ep,
+    stages: all
+      .filter((s) => s.data.episode === ep)
+      .sort((a, b) => (a.data.stage ?? 0) - (b.data.stage ?? 0)),
+  }))
+  .filter((g) => g.stages.length > 0);
+
+// サブストーリーとマルチプレイ専用は最後にまとめる
+const subStories = all
+  .filter((s) => s.data.episode === 'sub')
+  .sort((a, b) => a.data.name.localeCompare(b.data.name, 'ja'));
+const multiStages = all
+  .filter((s) => s.data.episode === 'multi')
+  .sort((a, b) => a.data.name.localeCompare(b.data.name, 'ja'));
+---
+<BaseLayout title="ステージ攻略" description="リップルアイランドのステージ別攻略情報">
+  <p class="eyebrow">Stages</p>
+  <h1>ステージ攻略</h1>
+  <p class="lead">エピソードごとのステージ攻略情報です。出てくる素材・レシピと攻略のポイントをまとめています。</p>
+
+  {episodes.map(({ ep, stages }) => (
+    <>
+      <h2 class="group-title">📖 エピソード{ep}</h2>
+      <div class="grid">
+        {stages.map((s) => (
+          <StageCard
+            slug={s.slug}
+            name={s.data.name}
+            icon={s.data.icon}
+            episode={s.data.episode}
+            stage={s.data.stage}
+            difficulty={s.data.difficulty}
+          />
+        ))}
+      </div>
+    </>
+  ))}
+
+  {subStories.length > 0 && (
+    <>
+      <h2 class="group-title">📎 サブストーリー</h2>
+      <div class="grid">
+        {subStories.map((s) => (
+          <StageCard
+            slug={s.slug}
+            name={s.data.name}
+            icon={s.data.icon}
+            episode={s.data.episode}
+            stage={s.data.stage}
+            difficulty={s.data.difficulty}
+          />
+        ))}
+      </div>
+    </>
+  )}
+
+  {multiStages.length > 0 && (
+    <>
+      <h2 class="group-title">👥 マルチプレイ専用</h2>
+      <div class="grid">
+        {multiStages.map((s) => (
+          <StageCard
+            slug={s.slug}
+            name={s.data.name}
+            icon={s.data.icon}
+            episode={s.data.episode}
+            stage={s.data.stage}
+            difficulty={s.data.difficulty}
+          />
+        ))}
+      </div>
+    </>
+  )}
+</BaseLayout>
+
+<style>
+  .lead {
+    color: var(--ink-soft);
+    margin-bottom: 30px;
+  }
+  .group-title {
+    font-size: 1.1rem;
+    margin: 30px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 3px dashed var(--paper-line);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px;
+  }
+</style>

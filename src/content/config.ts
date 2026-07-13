@@ -46,4 +46,31 @@ const equipment = defineCollection({
   }),
 });
 
-export const collections = { ingredients, recipes, equipment };
+const stages = defineCollection({
+  type: 'content',
+  schema: z.object({
+    name: z.string(), // ステージ名
+    episode: z.union([z.number().int().min(1).max(6), z.literal('sub'), z.literal('multi')]), // 1〜6 or サブストーリー or マルチプレイ専用
+    stage: z.number().optional(), // エピソード内のステージ番号（サブストーリーは省略可）
+    icon: z.string().default('🏝️'),
+    difficulty: z.number().min(1).max(5).default(1), // ★1〜5
+    ingredients: z.array(reference('ingredients')).optional(), // 出てくる素材
+    recipes: z.array(reference('recipes')).optional(), // 出てくるレシピ
+    points: z.array(z.string()).optional(), // 攻略のポイント（箇条書き）
+    description: z.string().optional(),
+    // マルチプレイ専用ステージの連続フェーズ（例: 1日目 朝〜2日目 晩）
+    phases: z
+      .array(
+        z.object({
+          label: z.string(), // 例: "1日目 朝"
+          icon: z.string().optional(), // 例: "🌅"
+          ingredients: z.array(reference('ingredients')).optional(),
+          recipes: z.array(reference('recipes')).optional(),
+          points: z.array(z.string()).optional(),
+        })
+      )
+      .optional(),
+  }),
+});
+
+export const collections = { ingredients, recipes, equipment, stages };

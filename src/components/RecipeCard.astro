@@ -8,11 +8,12 @@ interface Props {
   description?: string;
   difficulty: number;
   ingredientCount: number;
+  index?: number;
 }
-const { slug, name, icon, description, difficulty, ingredientCount } = Astro.props;
+const { slug, name, icon, description, difficulty, ingredientCount, index = 0 } = Astro.props;
 const stars = '★'.repeat(difficulty) + '☆'.repeat(3 - difficulty);
 ---
-<a class="ticket" href={`${base}/recipes/${slug}/`}>
+<a class="ticket stagger-item" style={`--i: ${Math.min(index, 12)}`} href={`${base}/recipes/${slug}/`}>
   <span class="ticket-clip" aria-hidden="true"></span>
   <div class="ticket-head">
     <span class="ticket-icon">{icon}</span>

@@ -6,6 +6,7 @@ import { getCollection } from 'astro:content';
 const all = await getCollection('ingredients');
 const farm = all.filter((i) => i.data.source === 'farm');
 const treasure = all.filter((i) => i.data.source === 'treasure');
+const pantry = all.filter((i) => i.data.source === 'pantry');
 ---
 <BaseLayout title="食材図鑑" description="リップルアイランドの食材一覧">
   <p class="eyebrow">Ingredients</p>
@@ -14,29 +15,49 @@ const treasure = all.filter((i) => i.data.source === 'treasure');
 
   <h2 class="group-title farm-title">🌱 ファームで集める食材</h2>
   <div class="grid">
-    {farm.map((i) => (
+    {farm.map((i, idx) => (
       <IngredientCard
         slug={i.slug}
         name={i.data.name}
         icon={i.data.icon}
         source={i.data.source}
         category={i.data.category}
+        index={idx}
       />
     ))}
   </div>
 
   <h2 class="group-title treasure-title">🗺️ トレジャーで集める食材</h2>
   <div class="grid">
-    {treasure.map((i) => (
+    {treasure.map((i, idx) => (
       <IngredientCard
         slug={i.slug}
         name={i.data.name}
         icon={i.data.icon}
         source={i.data.source}
         category={i.data.category}
+        index={idx}
       />
     ))}
   </div>
+
+  {pantry.length > 0 && (
+    <>
+      <h2 class="group-title pantry-title">🧺 常備素材（はじめからある食材）</h2>
+      <div class="grid">
+        {pantry.map((i, idx) => (
+          <IngredientCard
+            slug={i.slug}
+            name={i.data.name}
+            icon={i.data.icon}
+            source={i.data.source}
+            category={i.data.category}
+            index={idx}
+          />
+        ))}
+      </div>
+    </>
+  )}
 </BaseLayout>
 
 <style>
@@ -52,6 +73,7 @@ const treasure = all.filter((i) => i.data.source === 'treasure');
   }
   .farm-title { color: var(--leaf); }
   .treasure-title { color: var(--sea); }
+  .pantry-title { color: var(--pantry); }
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));

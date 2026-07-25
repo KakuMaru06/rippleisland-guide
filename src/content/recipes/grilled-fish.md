@@ -3,6 +3,7 @@ name: "焼き魚定食"
 icon: "🐠"
 description: "トレジャー役の釣果を活かす一品。"
 difficulty: 2
+category: "おかず・メイン"
 ingredients:
   - item: "fish"
     amount: "1匹"

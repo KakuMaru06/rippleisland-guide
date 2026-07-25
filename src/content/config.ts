@@ -1,7 +1,7 @@
 import { defineCollection, z, reference } from 'astro:content';
 
-// 食材を集める役割（このゲームの4役割のうち、食材調達に関わるもの）
-const gatherRole = z.enum(['farm', 'treasure']);
+// 食材の入手区分。farm/treasure は役割が調達する食材、pantry ははじめからキッチンにある常備素材
+const gatherRole = z.enum(['farm', 'treasure', 'pantry']);
 
 const ingredients = defineCollection({
   type: 'content',
@@ -20,6 +20,7 @@ const recipes = defineCollection({
   schema: z.object({
     name: z.string(),
     icon: z.string().default('🍳'),
+    category: z.string().optional(), // 例: スープ, デザート・スイーツ（一覧のグループ分けに使用）
     description: z.string().optional(),
     difficulty: z.number().min(1).max(3).default(1), // 1〜3（★の数）
     ingredients: z.array(
@@ -38,7 +39,7 @@ const equipment = defineCollection({
   schema: z.object({
     name: z.string(),
     icon: z.string().default('🍳'),
-    action: z.string(), // 動作名（例: "切る"）
+    action: z.string().optional(), // 動作名（例: "切る"）。Excel器具シートには列が無いので任意
     actionEn: z.string().optional(), // 英語表記（例: "cut"）
     description: z.string().optional(),
     examples: z.array(z.string()).optional(), // 加工例

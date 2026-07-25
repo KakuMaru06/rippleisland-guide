@@ -5,13 +5,14 @@ interface Props {
   slug: string;
   name: string;
   icon: string;
-  source: 'farm' | 'treasure';
+  source: 'farm' | 'treasure' | 'pantry';
   category: string;
+  index?: number;
 }
-const { slug, name, icon, source, category } = Astro.props;
-const roleLabel = source === 'farm' ? 'ファーム' : 'トレジャー';
+const { slug, name, icon, source, category, index = 0 } = Astro.props;
+const roleLabel = source === 'farm' ? 'ファーム' : source === 'treasure' ? 'トレジャー' : '常備';
 ---
-<a class="jar" href={`${base}/ingredients/${slug}/`}>
+<a class="jar stagger-item" style={`--i: ${Math.min(index, 12)}`} href={`${base}/ingredients/${slug}/`}>
   <span class="jar-lid" aria-hidden="true"></span>
   <span class="jar-icon">{icon}</span>
   <span class="jar-name">{name}</span>

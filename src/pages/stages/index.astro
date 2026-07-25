@@ -32,7 +32,7 @@ const multiStages = all
     <>
       <h2 class="group-title">📖 エピソード{ep}</h2>
       <div class="grid">
-        {stages.map((s) => (
+        {stages.map((s, idx) => (
           <StageCard
             slug={s.slug}
             name={s.data.name}
@@ -40,6 +40,7 @@ const multiStages = all
             episode={s.data.episode}
             stage={s.data.stage}
             difficulty={s.data.difficulty}
+            index={idx}
           />
         ))}
       </div>
@@ -50,7 +51,7 @@ const multiStages = all
     <>
       <h2 class="group-title">📎 サブストーリー</h2>
       <div class="grid">
-        {subStories.map((s) => (
+        {subStories.map((s, idx) => (
           <StageCard
             slug={s.slug}
             name={s.data.name}
@@ -58,6 +59,7 @@ const multiStages = all
             episode={s.data.episode}
             stage={s.data.stage}
             difficulty={s.data.difficulty}
+            index={idx}
           />
         ))}
       </div>
@@ -68,7 +70,7 @@ const multiStages = all
     <>
       <h2 class="group-title">👥 マルチプレイ専用</h2>
       <div class="grid">
-        {multiStages.map((s) => (
+        {multiStages.map((s, idx) => (
           <StageCard
             slug={s.slug}
             name={s.data.name}
@@ -76,6 +78,7 @@ const multiStages = all
             episode={s.data.episode}
             stage={s.data.stage}
             difficulty={s.data.difficulty}
+            index={idx}
           />
         ))}
       </div>

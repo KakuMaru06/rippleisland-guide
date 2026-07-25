@@ -31,9 +31,11 @@ const usedIn = allRecipes.filter((r) =>
     <span class="detail-icon">{icon}</span>
     <div>
       <h1>{name}</h1>
-      <div class="tags">
-        <span class="action-tag">{action}{actionEn ? ` (${actionEn})` : ''}</span>
-      </div>
+      {action && (
+        <div class="tags">
+          <span class="action-tag">{action}{actionEn ? ` (${actionEn})` : ''}</span>
+        </div>
+      )}
     </div>
   </div>
 

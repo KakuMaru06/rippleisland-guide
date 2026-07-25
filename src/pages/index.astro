@@ -31,8 +31,8 @@ const roles = [
     <h2>4つの役割</h2>
     <p class="section-lead">ステージ開始時にランダムで割り振られる役割。食材はファームとトレジャーが集め、キッチンとホールがお客さんに届けます。</p>
     <div class="role-grid">
-      {roles.map((r) => (
-        <div class={`role-card ${r.key}`}>
+      {roles.map((r, idx) => (
+        <div class={`role-card ${r.key} stagger-item`} style={`--i: ${idx}`}>
           <span class="role-icon">{r.icon}</span>
           <h3>{r.label}</h3>
           <p>{r.desc}</p>

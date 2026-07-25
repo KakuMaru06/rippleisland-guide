@@ -5,16 +5,17 @@ interface Props {
   slug: string;
   name: string;
   icon: string;
-  action: string;
+  action?: string;
   actionEn?: string;
+  index?: number;
 }
-const { slug, name, icon, action, actionEn } = Astro.props;
+const { slug, name, icon, action, actionEn, index = 0 } = Astro.props;
 ---
-<a class="jar" href={`${base}/equipment/${slug}/`}>
+<a class="jar stagger-item" style={`--i: ${Math.min(index, 12)}`} href={`${base}/equipment/${slug}/`}>
   <span class="jar-lid" aria-hidden="true"></span>
   <span class="jar-icon">{icon}</span>
   <span class="jar-name">{name}</span>
-  <span class="action-tag">{action}{actionEn ? ` (${actionEn})` : ''}</span>
+  {action && <span class="action-tag">{action}{actionEn ? ` (${actionEn})` : ''}</span>}
 </a>
 
 <style>

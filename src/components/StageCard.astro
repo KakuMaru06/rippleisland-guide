@@ -8,8 +8,9 @@ interface Props {
   episode: number | 'sub' | 'multi';
   stage?: number;
   difficulty: number;
+  index?: number;
 }
-const { slug, name, icon, episode, stage, difficulty } = Astro.props;
+const { slug, name, icon, episode, stage, difficulty, index = 0 } = Astro.props;
 const stageNo =
   episode === 'multi'
     ? 'マルチ'
@@ -20,7 +21,7 @@ const stageNo =
         : `${episode}`;
 const stars = '★'.repeat(difficulty) + '☆'.repeat(5 - difficulty);
 ---
-<a class="jar" href={`${base}/stages/${slug}/`}>
+<a class="jar stagger-item" style={`--i: ${Math.min(index, 12)}`} href={`${base}/stages/${slug}/`}>
   <span class="jar-lid" aria-hidden="true"></span>
   <span class="jar-icon">{icon}</span>
   <span class="stage-no">{stageNo}</span>

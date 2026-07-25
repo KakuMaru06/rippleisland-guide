@@ -38,7 +38,7 @@ phases:
     icon: "🌅"
     ingredients:
       - apple
-      - wheat
+      - flour
     recipes:
       - tomato-soup
     points:
@@ -47,7 +47,7 @@ phases:
     icon: "☀️"
     ingredients:
       - apple
-      - wheat
+      - flour
       - egg
     recipes:
       - apple-pie

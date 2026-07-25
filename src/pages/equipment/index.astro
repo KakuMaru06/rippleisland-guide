@@ -22,13 +22,14 @@ const all = (await getCollection('equipment')).sort((a, b) =>
   </div>
 
   <div class="grid">
-    {all.map((e) => (
+    {all.map((e, idx) => (
       <EquipmentCard
         slug={e.slug}
         name={e.data.name}
         icon={e.data.icon}
         action={e.data.action}
         actionEn={e.data.actionEn}
+        index={idx}
       />
     ))}
   </div>

@@ -1,9 +1,13 @@
 ---
 name: "きのこのソテー"
 icon: "🍄"
-difficulty: 1
 category: "おかず・メイン"
-ingredients: []
+difficulty: 1
+ingredients:
+  - item: "cut-mushroom"
+    amount: "1"
+  - item: "cut-onion"
+    amount: "1"
+equipment:
+  - frying-pan
 ---
-
-Excelから転記した仮データです。材料・使う器具・説明・コツはゲーム内の内容に合わせて追記してください。

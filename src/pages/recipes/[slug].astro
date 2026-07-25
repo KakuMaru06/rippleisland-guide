@@ -1,7 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getCollection, getEntry, getEntries } from 'astro:content';
+import { getCollection, getEntries } from 'astro:content';
 import { base } from '../../lib/paths';
+import { resolveMaterialList } from '../../lib/materials';
+import { buildChain } from '../../lib/chain';
+import ProcessingChain from '../../components/ProcessingChain.astro';
 
 export async function getStaticPaths() {
   const recipes = await getCollection('recipes');
@@ -13,16 +16,16 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content } = await entry.render();
-const { name, icon, difficulty, ingredients, tips } = entry.data;
+const { name, icon, difficulty, ingredients, tips, combineOnly } = entry.data;
 const stars = '★'.repeat(difficulty) + '☆'.repeat(3 - difficulty);
 
-// 材料の詳細（食材コレクションから解決）
-const resolvedIngredients = await Promise.all(
-  ingredients.map(async (ing) => {
-    const item = await getEntry(ing.item);
-    return { amount: ing.amount, item };
-  })
-);
+// 材料の詳細。素材・加工素材・料理のどれでも参照できる
+const resolvedIngredients = await resolveMaterialList(ingredients, `レシピ:${name}`);
+
+const KIND_LABEL = { ingredient: '素材', intermediate: '加工素材', recipe: '料理' } as const;
+
+// 材料に加工素材が含まれる場合、その加工ルートをさかのぼって工程一覧にする
+const chain = await buildChain(ingredients, entry.slug);
 
 // 使う器具（置物コレクションから解決）
 const resolvedEquipment = entry.data.equipment
@@ -45,12 +48,18 @@ const resolvedEquipment = entry.data.equipment
 
     <h2>材料</h2>
     <ul class="ingredient-list">
-      {resolvedIngredients.map(({ item, amount }) => (
+      {resolvedIngredients.map((m) => (
         <li>
-          <a class={`role-tag ${item.data.source}`} href={`${base}/ingredients/${item.slug}/`}>
-            <span class="dot"></span>{item.data.icon} {item.data.name}
-          </a>
-          {amount && <span class="amount">{amount}</span>}
+          {m.kind === 'ingredient' ? (
+            <a class={`role-tag ${m.source}`} href={m.href}>
+              <span class="dot"></span>{m.icon} {m.name}
+            </a>
+          ) : (
+            <a class={`material-tag ${m.kind}`} href={m.href}>
+              {m.icon} {m.name}<span class="kind">{KIND_LABEL[m.kind]}</span>
+            </a>
+          )}
+          {m.amount && <span class="amount">{m.amount}</span>}
         </li>
       ))}
     </ul>
@@ -68,9 +77,17 @@ const resolvedEquipment = entry.data.equipment
       </>
     )}
 
-    <div class="content">
-      <Content />
-    </div>
+    {combineOnly && (
+      <p class="combine-note">🥄 器具は使わず、材料を盛り付けて組み合わせるだけで完成します。</p>
+    )}
+
+    <ProcessingChain steps={chain} />
+
+    {entry.body.trim() && (
+      <div class="content">
+        <Content />
+      </div>
+    )}
 
     {tips && (
       <div class="tips">
@@ -98,7 +115,6 @@ const resolvedEquipment = entry.data.equipment
     border: 2px dashed var(--paper-line);
     border-radius: 6px;
     padding: 28px 26px 26px;
-    max-width: 640px;
   }
   .clip {
     position: absolute;
@@ -137,16 +153,47 @@ const resolvedEquipment = entry.data.equipment
     flex-direction: column;
     gap: 8px;
   }
+  /* 幅が広いページなので、数量はタグのすぐ隣に置く */
   .ingredient-list li {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 10px;
   }
   .amount {
     font-family: var(--font-data);
     font-size: 0.85rem;
     color: var(--ink-soft);
+  }
+  /* 加工素材・料理を材料に使うときのタグ（素材の role-tag と対になる見た目） */
+  .material-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--cream);
+    border: 2px solid var(--paper-line);
+    border-radius: 999px;
+    padding: 3px 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  .material-tag:hover { background: var(--white); }
+  .material-tag .kind {
+    font-family: var(--font-data);
+    font-size: 0.68rem;
+    color: var(--ink-soft);
+    background: var(--paper-line);
+    border-radius: 999px;
+    padding: 1px 7px;
+  }
+  .combine-note {
+    margin: 12px 0 0;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    background: var(--cream);
+    border-radius: 10px;
+    padding: 10px 14px;
   }
   .equipment-chips {
     display: flex;

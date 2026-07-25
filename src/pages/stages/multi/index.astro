@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import StageCard from '../../../components/StageCard.astro';
+import { getCollection } from 'astro:content';
+import { base } from '../../../lib/paths';
+import { stageHref, phaseCount } from '../../../lib/stages';
+
+// マルチプレイ専用ステージ（episode: multi）だけを扱うページ。
+// 通常のエピソード攻略は /stages/ 側にある。
+const all = await getCollection('stages');
+const multiStages = all
+  .filter((s) => s.data.episode === 'multi')
+  .sort((a, b) => a.data.name.localeCompare(b.data.name, 'ja'));
+
+
+---
+<BaseLayout title="マルチプレイ攻略" description="リップルアイランドのマルチプレイ専用ステージ攻略">
+  <p class="eyebrow">Multiplayer</p>
+  <h1>マルチプレイ攻略</h1>
+  <p class="lead">
+    マルチプレイ専用の連続ミッションをまとめています。1つのミッションが複数フェーズ続けて進み、
+    フェーズが進むごとに素材とレシピが増えていくのが特徴です。
+  </p>
+
+  <div class="how-it-works">
+    <p class="how-title">👥 連続ミッションの進み方</p>
+    <p>
+      「1日目 朝 → 昼 → 晩 → 2日目…」のようにフェーズが途切れず続きます。
+      後半のフェーズで急に増えるレシピは前のフェーズの下ごしらえを流用できることが多いので、
+      各ページのフェーズ表で<strong>いつ何が増えるか</strong>を先に確認しておくと動きやすくなります。
+    </p>
+  </div>
+
+  {multiStages.length === 0 ? (
+    <p class="empty">まだマルチプレイ専用ステージは登録されていません。</p>
+  ) : (
+    <div class="grid">
+      {multiStages.map((s, idx) => (
+        <StageCard
+          slug={s.slug}
+          name={s.data.name}
+          icon={s.data.icon}
+          episode={s.data.episode}
+          stage={s.data.stage}
+          difficulty={s.data.difficulty}
+          href={stageHref(s)}
+          phaseCount={phaseCount(s)}
+          index={idx}
+        />
+      ))}
+    </div>
+  )}
+
+  <a class="cross-link" href={`${base}/stages/`}>
+    <span class="cross-icon">📖</span>
+    <span class="cross-text">
+      <strong>ストーリーのステージ攻略</strong>
+      <span>エピソード別・サブストーリーの攻略はこちら。</span>
+    </span>
+    <span class="cross-arrow" aria-hidden="true">→</span>
+  </a>
+</BaseLayout>
+
+<style>
+  .lead {
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+  }
+  .how-it-works {
+    background: var(--white);
+    border: 2px dashed var(--paper-line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 30px;
+  }
+  .how-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    margin: 0 0 8px;
+  }
+  .how-it-works p:not(.how-title) {
+    color: var(--ink-soft);
+    line-height: 1.7;
+    margin: 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px;
+  }
+  .empty {
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+  }
+
+  /* 通常ステージ攻略への導線 */
+  .cross-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 36px;
+    padding: 16px 20px;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--white);
+    border: 2px dashed var(--paper-line);
+    border-radius: 14px;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .cross-link:hover {
+    transform: translateY(-2px);
+    background: var(--cream);
+  }
+  .cross-icon {
+    font-size: 1.8rem;
+  }
+  .cross-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+  }
+  .cross-text strong {
+    font-family: var(--font-display);
+    font-size: 1rem;
+  }
+  .cross-text span {
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+  }
+  .cross-arrow {
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+</style>

@@ -1,9 +1,11 @@
 ---
 name: "りんごジュース"
 icon: "🧃"
-difficulty: 1
 category: "ドリンク"
-ingredients: []
+difficulty: 1
+ingredients:
+  - item: "apple"
+    amount: "2"
+equipment:
+  - juicer
 ---
-
-Excelから転記した仮データです。材料・使う器具・説明・コツはゲーム内の内容に合わせて追記してください。

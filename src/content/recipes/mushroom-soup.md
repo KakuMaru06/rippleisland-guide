@@ -1,9 +1,13 @@
 ---
 name: "きのこスープ"
 icon: "🍲"
-difficulty: 1
 category: "スープ"
-ingredients: []
+difficulty: 1
+ingredients:
+  - item: "cut-mushroom"
+    amount: "1"
+  - item: "water"
+    amount: "1"
+equipment:
+  - pot
 ---
-
-Excelから転記した仮データです。材料・使う器具・説明・コツはゲーム内の内容に合わせて追記してください。

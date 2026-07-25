@@ -1,0 +1,249 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, getEntry } from 'astro:content';
+import { base } from '../../lib/paths';
+import { stageHref } from '../../lib/stages';
+import { resolveMaterialList } from '../../lib/materials';
+import { buildChain } from '../../lib/chain';
+import ProcessingChain from '../../components/ProcessingChain.astro';
+
+export async function getStaticPaths() {
+  const intermediates = await getCollection('intermediates');
+  return intermediates.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { name, icon, sources, equipment, action, steps, description } = entry.data;
+const body = entry.body?.trim();
+const hasBody = !!body;
+const { Content } = hasBody ? await entry.render() : { Content: null };
+
+// 元素材（複数可・数量つき）を解決
+const resolvedSources = await resolveMaterialList(sources, `intermediates/${entry.slug}.sources`);
+
+// 加工に使う器具
+const eq = equipment ? await getEntry(equipment) : undefined;
+
+// 元素材がさらに加工素材のとき、そこまでさかのぼった工程一覧
+const chain = await buildChain(sources, entry.slug);
+
+// この加工素材を使うレシピを逆引き
+const allRecipes = await getCollection('recipes');
+const usedInRecipes = allRecipes.filter((r) =>
+  r.data.ingredients.some((ing) => ing.item === entry.slug)
+);
+
+// この加工素材から作る加工素材を逆引き
+const allIntermediates = await getCollection('intermediates');
+const usedInIntermediates = allIntermediates.filter((i) =>
+  i.data.sources.some((s) => s.item === entry.slug)
+);
+
+// 出てくるステージを逆引き（本編ステージの ingredients と、マルチステージの phases[].ingredients）
+const allStages = await getCollection('stages');
+const usedInStages = allStages.filter((s) => {
+  const inMain = (s.data.ingredients ?? []).includes(entry.slug);
+  const inPhases = (s.data.phases ?? []).some((p) => (p.ingredients ?? []).includes(entry.slug));
+  return inMain || inPhases;
+});
+---
+<BaseLayout title={name} description={`${name}の作り方と使用レシピ`}>
+  <a class="back" href={`${base}/intermediates/`}>← 加工素材図鑑に戻る</a>
+
+  <div class="detail-head">
+    <span class="detail-icon">{icon}</span>
+    <div>
+      <h1>{name}</h1>
+    </div>
+  </div>
+
+  {description && (
+    <section class="box">
+      <h2>この加工素材について</h2>
+      <p>{description}</p>
+    </section>
+  )}
+
+  <section class="box">
+    <h2>加工チェーン</h2>
+    <div class="chain">
+      <div class="chain-sources">
+        {resolvedSources.map((s) => (
+          <a class="chip source-chip" href={s.href}>
+            {s.icon} {s.name}
+            {s.amount && <span class="chip-amount">×{s.amount}</span>}
+          </a>
+        ))}
+      </div>
+      <span class="chain-arrow" aria-hidden="true">→</span>
+      {eq ? (
+        <a class="chip equipment-chip" href={`${base}/equipment/${eq.slug}/`}>
+          {eq.data.icon} {eq.data.name}
+          {steps > 1 && <span class="chip-steps">{steps}回</span>}
+        </a>
+      ) : action ? (
+        <span class="chip action-chip">
+          {action}
+          {steps > 1 && <span class="chip-steps">{steps}回</span>}
+        </span>
+      ) : null}
+      <span class="chain-arrow" aria-hidden="true">→</span>
+      <span class="chip result-chip">{icon} {name}</span>
+    </div>
+  </section>
+
+  <ProcessingChain steps={chain} title="ここまでの下ごしらえ" />
+
+  {usedInRecipes.length > 0 && (
+    <section class="box">
+      <h2>この加工素材を使うレシピ（{usedInRecipes.length}）</h2>
+      <div class="chips">
+        {usedInRecipes.map((r) => (
+          <a class="chip" href={`${base}/recipes/${r.slug}/`}>
+            {r.data.icon} {r.data.name}
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {usedInIntermediates.length > 0 && (
+    <section class="box">
+      <h2>この加工素材から作る加工素材（{usedInIntermediates.length}）</h2>
+      <div class="chips">
+        {usedInIntermediates.map((i) => (
+          <a class="chip" href={`${base}/intermediates/${i.slug}/`}>
+            {i.data.icon} {i.data.name}
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {usedInStages.length > 0 && (
+    <section class="box">
+      <h2>出てくるステージ（{usedInStages.length}）</h2>
+      <div class="chips">
+        {usedInStages.map((s) => (
+          <a class="chip" href={stageHref(s)}>
+            {s.data.icon} {s.data.name}
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {hasBody && (
+    <section class="box">
+      <h2>メモ</h2>
+      <Content />
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .back {
+    display: inline-block;
+    margin-bottom: 20px;
+    font-family: var(--font-data);
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .back:hover { text-decoration: underline; }
+  .detail-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .detail-icon {
+    font-size: 3rem;
+  }
+  .box {
+    background: var(--white);
+    border: 2px solid var(--paper-line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .box h2 {
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+  }
+  .chain {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .chain-sources {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .chain-arrow {
+    font-size: 1.3rem;
+    color: var(--ink-soft);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--cream);
+    border: 2px solid var(--paper-line);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  a.chip:hover {
+    transform: translateY(-1px);
+    background: var(--white);
+  }
+  .source-chip {
+    background: var(--white);
+  }
+  .equipment-chip {
+    background: #e9f0e0;
+    border-color: #c3d4ad;
+  }
+  .action-chip {
+    background: #e9f0e0;
+    border-color: #c3d4ad;
+  }
+  .result-chip {
+    background: var(--butter);
+    font-weight: 700;
+  }
+  .chip-amount,
+  .chip-steps {
+    font-family: var(--font-data);
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    background: var(--paper-line);
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
+
+  @media (max-width: 560px) {
+    .chain {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .chain-arrow {
+      transform: rotate(90deg);
+    }
+  }
+</style>

@@ -5,28 +5,43 @@ interface Props {
   slug: string;
   name: string;
   icon: string;
-  episode: number | 'sub' | 'multi';
-  stage?: number;
-  difficulty: number;
+  episode: number | string; // 1〜6 のほか "5-1" のようなエリア、'sub' / 'multi'
+  stage?: number | string;
+  difficulty?: number;
+  /** リンク先。マルチ専用ステージは /stages/multi/<slug>/ になるので指定する */
+  href?: string;
+  /** 連続ステージのフェーズ数（0なら表示しない） */
+  phaseCount?: number;
   index?: number;
 }
-const { slug, name, icon, episode, stage, difficulty, index = 0 } = Astro.props;
+const {
+  slug,
+  name,
+  icon,
+  episode,
+  stage,
+  difficulty,
+  href = `${base}/stages/${slug}/`,
+  phaseCount = 0,
+  index = 0,
+} = Astro.props;
 const stageNo =
   episode === 'multi'
     ? 'マルチ'
     : episode === 'sub'
-      ? 'サブ'
+      ? `サブ${stage ?? ''}`
       : stage != null
         ? `${episode}-${stage}`
         : `${episode}`;
-const stars = '★'.repeat(difficulty) + '☆'.repeat(5 - difficulty);
+const stars = difficulty ? '★'.repeat(difficulty) + '☆'.repeat(5 - difficulty) : null;
 ---
-<a class="jar stagger-item" style={`--i: ${Math.min(index, 12)}`} href={`${base}/stages/${slug}/`}>
+<a class="jar stagger-item" style={`--i: ${Math.min(index, 12)}`} href={href}>
   <span class="jar-lid" aria-hidden="true"></span>
   <span class="jar-icon">{icon}</span>
   <span class="stage-no">{stageNo}</span>
   <span class="jar-name">{name}</span>
-  <span class="stars">{stars}</span>
+  {stars && <span class="stars">{stars}</span>}
+  {phaseCount > 0 && <span class="phase-count">🔁 全{phaseCount}フェーズ</span>}
 </a>
 
 <style>
@@ -76,6 +91,14 @@ const stars = '★'.repeat(difficulty) + '☆'.repeat(5 - difficulty);
     font-family: var(--font-display);
     font-weight: 700;
     font-size: 0.98rem;
+  }
+  .phase-count {
+    font-family: var(--font-data);
+    font-size: 0.7rem;
+    color: #6b4a00;
+    background: var(--butter-soft);
+    border-radius: 999px;
+    padding: 2px 8px;
   }
   .stars {
     font-family: var(--font-data);

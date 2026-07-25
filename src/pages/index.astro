@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import { base } from '../lib/paths';
 
 const ingredients = await getCollection('ingredients');
+const intermediates = await getCollection('intermediates');
 const recipes = await getCollection('recipes');
 
 const roles = [
@@ -19,10 +20,11 @@ const roles = [
     <h1 class="hero-title">リップルアイランド<br />カイルとキャルのレストラン</h1>
     <p class="hero-lead">
       島の料理人カイルたちと一緒にレストランを切り盛りする、協力クッキングアクション。
-      このサイトでは<strong>食材</strong>と<strong>レシピ</strong>を中心に、遊びながら集めた情報を整理していきます。
+      このサイトでは<strong>食材</strong>・<strong>加工素材</strong>・<strong>レシピ</strong>を中心に、遊びながら集めた情報を整理していきます。
     </p>
     <div class="hero-links">
       <a class="btn btn-primary" href={`${base}/ingredients/`}>🍅 食材図鑑を見る（{ingredients.length}）</a>
+      <a class="btn btn-secondary" href={`${base}/intermediates/`}>🥣 加工素材図鑑を見る（{intermediates.length}）</a>
       <a class="btn btn-secondary" href={`${base}/recipes/`}>🍳 レシピ帳を見る（{recipes.length}）</a>
     </div>
   </section>
@@ -43,9 +45,9 @@ const roles = [
 
   <section class="note">
     <p>
-      📝 まだ立ち上げたばかりのサイトです。食材・レシピのページは
-      <code>src/content/ingredients</code> と <code>src/content/recipes</code>
-      にMarkdownファイルを追加するだけで増やせます。
+      📝 食材を器具で加工すると<strong>加工素材</strong>になり、それを組み合わせて料理が完成します。
+      各ページは <code>src/content/ingredients</code> ・ <code>src/content/intermediates</code> ・
+      <code>src/content/recipes</code> にMarkdownファイルを追加するだけで増やせます。
     </p>
   </section>
 </BaseLayout>

@@ -3,6 +3,6 @@ name: "オイル"
 icon: "🫙"
 source: "pantry"
 category: "調味料"
+description: "オイル"
+howToGet: "オイルポットから注ぐ。"
 ---
-
-Excelから転記した仮データです。説明・入手方法はゲーム内の内容に合わせて追記してください。

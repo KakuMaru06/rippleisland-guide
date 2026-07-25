@@ -1,9 +1,12 @@
 ---
 name: "ブルーベリーヨーグルト"
 icon: "🫐"
-difficulty: 1
 category: "デザート・スイーツ"
-ingredients: []
+difficulty: 1
+ingredients:
+  - item: "blueberry"
+    amount: "1"
+  - item: "yogurt-jar"
+    amount: "1"
+combineOnly: true
 ---
-
-Excelから転記した仮データです。材料・使う器具・説明・コツはゲーム内の内容に合わせて追記してください。

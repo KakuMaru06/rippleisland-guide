@@ -1,9 +1,11 @@
 ---
 name: "焼きりんご"
 icon: "🍎"
-difficulty: 1
 category: "デザート・スイーツ"
-ingredients: []
+difficulty: 1
+ingredients:
+  - item: "apple"
+    amount: "1"
+equipment:
+  - oven
 ---
-
-Excelから転記した仮データです。材料・使う器具・説明・コツはゲーム内の内容に合わせて追記してください。

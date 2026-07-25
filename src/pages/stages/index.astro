@@ -2,26 +2,40 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import StageCard from '../../components/StageCard.astro';
 import { getCollection } from 'astro:content';
+import { base } from '../../lib/paths';
+import { phaseCount } from '../../lib/stages';
 
 const all = await getCollection('stages');
 
-// エピソード1〜6でグループ化（ステージが存在するエピソードのみ）
-const episodes = [1, 2, 3, 4, 5, 6]
-  .map((ep) => ({
-    ep,
-    stages: all
-      .filter((s) => s.data.episode === ep)
-      .sort((a, b) => (a.data.stage ?? 0) - (b.data.stage ?? 0)),
-  }))
-  .filter((g) => g.stages.length > 0);
+// "5-1" のように区切られた番号も並べられるよう、数字ごとに比較する
+function compareNo(a: number | string | undefined, b: number | string | undefined) {
+  const pa = String(a ?? '').split('-').map(Number);
+  const pb = String(b ?? '').split('-').map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const x = pa[i] ?? 0;
+    const y = pb[i] ?? 0;
+    if (x !== y) return x - y;
+  }
+  return 0;
+}
+
+// エピソード（1〜6、5-1 のようなエリア分割を含む）でグループ化
+const episodeKeys = [...new Set(all.map((s) => s.data.episode))]
+  .filter((ep) => ep !== 'sub' && ep !== 'multi')
+  .sort(compareNo);
+const episodes = episodeKeys.map((ep) => ({
+  ep,
+  stages: all
+    .filter((s) => s.data.episode === ep)
+    .sort((a, b) => compareNo(a.data.stage, b.data.stage)),
+}));
 
 // サブストーリーとマルチプレイ専用は最後にまとめる
 const subStories = all
   .filter((s) => s.data.episode === 'sub')
-  .sort((a, b) => a.data.name.localeCompare(b.data.name, 'ja'));
-const multiStages = all
-  .filter((s) => s.data.episode === 'multi')
-  .sort((a, b) => a.data.name.localeCompare(b.data.name, 'ja'));
+  .sort((a, b) => compareNo(a.data.stage, b.data.stage));
+// マルチプレイ専用ステージは /stages/multi/ に分けている
+const multiCount = all.filter((s) => s.data.episode === 'multi').length;
 ---
 <BaseLayout title="ステージ攻略" description="リップルアイランドのステージ別攻略情報">
   <p class="eyebrow">Stages</p>
@@ -40,6 +54,7 @@ const multiStages = all
             episode={s.data.episode}
             stage={s.data.stage}
             difficulty={s.data.difficulty}
+            phaseCount={phaseCount(s)}
             index={idx}
           />
         ))}
@@ -59,6 +74,7 @@ const multiStages = all
             episode={s.data.episode}
             stage={s.data.stage}
             difficulty={s.data.difficulty}
+            phaseCount={phaseCount(s)}
             index={idx}
           />
         ))}
@@ -66,23 +82,15 @@ const multiStages = all
     </>
   )}
 
-  {multiStages.length > 0 && (
-    <>
-      <h2 class="group-title">👥 マルチプレイ専用</h2>
-      <div class="grid">
-        {multiStages.map((s, idx) => (
-          <StageCard
-            slug={s.slug}
-            name={s.data.name}
-            icon={s.data.icon}
-            episode={s.data.episode}
-            stage={s.data.stage}
-            difficulty={s.data.difficulty}
-            index={idx}
-          />
-        ))}
-      </div>
-    </>
+  {multiCount > 0 && (
+    <a class="cross-link" href={`${base}/stages/multi/`}>
+      <span class="cross-icon">👥</span>
+      <span class="cross-text">
+        <strong>マルチプレイ専用ステージ（{multiCount}）</strong>
+        <span>2日間ぶっ通しの連続ミッションは別ページにまとめています。</span>
+      </span>
+      <span class="cross-arrow" aria-hidden="true">→</span>
+    </a>
   )}
 </BaseLayout>
 
@@ -96,6 +104,45 @@ const multiStages = all
     margin: 30px 0 14px;
     padding-bottom: 8px;
     border-bottom: 3px dashed var(--paper-line);
+  }
+  /* 別ページへの導線（マルチプレイ専用） */
+  .cross-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 36px;
+    padding: 16px 20px;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--white);
+    border: 2px dashed var(--paper-line);
+    border-radius: 14px;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .cross-link:hover {
+    transform: translateY(-2px);
+    background: var(--cream);
+  }
+  .cross-icon {
+    font-size: 1.8rem;
+  }
+  .cross-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+  }
+  .cross-text strong {
+    font-family: var(--font-display);
+    font-size: 1rem;
+  }
+  .cross-text span {
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+  }
+  .cross-arrow {
+    color: var(--ink-soft);
+    font-weight: 700;
   }
   .grid {
     display: grid;

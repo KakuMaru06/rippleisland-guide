@@ -1,17 +1,29 @@
 ---
 import { base } from '../lib/paths';
-const path = Astro.url.pathname;
-function isActive(href: string) {
-  if (href === base + '/') return path === base + '/' || path === base;
-  return path.startsWith(href);
+interface Props {
+  /** ページ側からアクティブなリンクを指定したいときに使う */
+  activeHref?: string;
 }
+const { activeHref: activeOverride } = Astro.props;
+const path = Astro.url.pathname;
 const links = [
   { href: `${base}/`, label: 'トップ' },
   { href: `${base}/ingredients/`, label: '食材図鑑' },
+  { href: `${base}/intermediates/`, label: '加工素材' },
   { href: `${base}/recipes/`, label: 'レシピ帳' },
   { href: `${base}/equipment/`, label: '置物図鑑' },
   { href: `${base}/stages/`, label: 'ステージ攻略' },
+  { href: `${base}/stages/multi/`, label: 'マルチ攻略' },
 ];
+
+// /stages/multi/ は /stages/ にも前方一致するので、
+// 一致した中で最も長い（＝具体的な）リンクだけをアクティブにする
+const activeHref = activeOverride ??
+  (path === base || path === base + '/'
+    ? `${base}/`
+    : links
+        .filter((l) => l.href !== `${base}/` && path.startsWith(l.href))
+        .sort((a, b) => b.href.length - a.href.length)[0]?.href);
 ---
 <header class="signboard">
   <div class="container signboard-inner">
@@ -24,7 +36,7 @@ const links = [
     </a>
     <nav class="links" aria-label="サイト内ナビゲーション">
       {links.map((l) => (
-        <a href={l.href} class={isActive(l.href) ? 'active' : ''}>{l.label}</a>
+        <a href={l.href} class={l.href === activeHref ? 'active' : ''}>{l.label}</a>
       ))}
     </nav>
   </div>

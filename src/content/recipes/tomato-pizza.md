@@ -1,9 +1,17 @@
 ---
-name: "トマトピザ"
+name: "トマトのピザ"
 icon: "🍕"
-difficulty: 1
 category: "主食・軽食"
-ingredients: []
+difficulty: 1
+ingredients:
+  - item: "cut-tomato"
+    amount: "1"
+  - item: "minced-tomato"
+    amount: "1"
+  - item: "minced-cheese"
+    amount: "1"
+  - item: "pizza-dough"
+    amount: "1"
+equipment:
+  - pizza-oven
 ---
-
-Excelから転記した仮データです。材料・使う器具・説明・コツはゲーム内の内容に合わせて追記してください。

@@ -1,9 +1,14 @@
 ---
 name: "にんじんのカプレーゼ"
 icon: "🥗"
-difficulty: 1
 category: "サラダ"
-ingredients: []
+difficulty: 1
+ingredients:
+  - item: "cut-carrot"
+    amount: "1"
+  - item: "cut-cheese"
+    amount: "1"
+  - item: "oil"
+    amount: "1"
+combineOnly: true
 ---
-
-Excelから転記した仮データです。材料・使う器具・説明・コツはゲーム内の内容に合わせて追記してください。

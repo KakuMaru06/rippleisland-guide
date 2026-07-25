@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getCollection, getEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
 import { base } from '../../lib/paths';
+import { stageHref } from '../../lib/stages';
 
 export async function getStaticPaths() {
   const ingredients = await getCollection('ingredients');
@@ -14,18 +15,38 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await entry.render();
 const { name, icon, source, category, howToGet } = entry.data;
-const roleLabel = source === 'farm' ? 'ファーム' : 'トレジャー';
+const roleLabel = source === 'farm' ? 'ファーム' : source === 'treasure' ? 'トレジャー' : '常備';
 
 // この食材を使うレシピを逆引き
 const allRecipes = await getCollection('recipes');
 const usedIn = allRecipes.filter((r) =>
-  r.data.ingredients.some((ing) => ing.item.slug === entry.slug)
+  r.data.ingredients.some((ing) => ing.item === entry.slug)
 );
 
-// この食材を加工できる器具を逆引き
+// この食材から作れる加工素材を逆引き
+const allIntermediates = await getCollection('intermediates');
+const madeInto = allIntermediates.filter((m) =>
+  m.data.sources.some((s) => s.item === entry.slug)
+);
+
+// この食材を加工できる器具を逆引き。
+// 置物シートの「対応素材」に加えて、加工素材の「使う器具」からも拾う
 const allEquipment = await getCollection('equipment');
-const processedBy = allEquipment.filter((eq) =>
-  (eq.data.materials ?? []).some((m) => m.slug === entry.slug)
+const equipmentSlugs = new Set<string>();
+for (const eq of allEquipment) {
+  if ((eq.data.materials ?? []).some((m) => m.slug === entry.slug)) equipmentSlugs.add(eq.slug);
+}
+for (const m of madeInto) {
+  if (m.data.equipment) equipmentSlugs.add(m.data.equipment.slug);
+}
+const processedBy = allEquipment.filter((eq) => equipmentSlugs.has(eq.slug));
+
+// この食材が出てくるステージ（フェーズ内も含む）
+const allStages = await getCollection('stages');
+const appearsIn = allStages.filter(
+  (s) =>
+    (s.data.ingredients ?? []).includes(entry.slug) ||
+    (s.data.phases ?? []).some((p) => (p.ingredients ?? []).includes(entry.slug))
 );
 ---
 <BaseLayout title={name} description={`${name}の入手方法と使用レシピ`}>
@@ -49,10 +70,12 @@ const processedBy = allEquipment.filter((eq) =>
     </section>
   )}
 
-  <section class="box">
-    <h2>メモ</h2>
-    <Content />
-  </section>
+  {entry.body.trim() && (
+    <section class="box">
+      <h2>メモ</h2>
+      <Content />
+    </section>
+  )}
 
   {processedBy.length > 0 && (
     <section class="box">
@@ -61,7 +84,20 @@ const processedBy = allEquipment.filter((eq) =>
         {processedBy.map((eq) => (
           <a class="chip" href={`${base}/equipment/${eq.slug}/`}>
             {eq.data.icon} {eq.data.name}
-            <span class="chip-action">{eq.data.action}</span>
+            {eq.data.action && <span class="chip-action">{eq.data.action}</span>}
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {madeInto.length > 0 && (
+    <section class="box">
+      <h2>この食材から作る加工素材（{madeInto.length}）</h2>
+      <div class="chips">
+        {madeInto.map((m) => (
+          <a class="chip" href={`${base}/intermediates/${m.slug}/`}>
+            {m.data.icon} {m.data.name}
           </a>
         ))}
       </div>
@@ -71,7 +107,10 @@ const processedBy = allEquipment.filter((eq) =>
   <section class="box">
     <h2>この食材を使うレシピ（{usedIn.length}）</h2>
     {usedIn.length === 0 ? (
-      <p class="empty">まだ登録されているレシピはありません。</p>
+      <p class="empty">
+        直接の材料になるレシピはありません。
+        {madeInto.length > 0 && '上の加工素材にしてから料理に使います。'}
+      </p>
     ) : (
       <ul class="used-list">
         {usedIn.map((r) => (
@@ -82,6 +121,19 @@ const processedBy = allEquipment.filter((eq) =>
       </ul>
     )}
   </section>
+
+  {appearsIn.length > 0 && (
+    <section class="box">
+      <h2>出てくるステージ（{appearsIn.length}）</h2>
+      <div class="chips">
+        {appearsIn.map((s) => (
+          <a class="chip" href={stageHref(s)}>
+            {s.data.icon} {s.data.name}
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
 </BaseLayout>
 
 <style>

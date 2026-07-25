@@ -1,9 +1,15 @@
 ---
 name: "唐辛子炒め"
 icon: "🌶️"
-difficulty: 1
 category: "おかず・メイン"
-ingredients: []
+difficulty: 1
+ingredients:
+  - item: "squid-fillet"
+    amount: "1"
+  - item: "cut-chili-pepper"
+    amount: "1"
+  - item: "cut-onion"
+    amount: "1"
+equipment:
+  - frying-pan
 ---
-
-Excelから転記した仮データです。材料・使う器具・説明・コツはゲーム内の内容に合わせて追記してください。

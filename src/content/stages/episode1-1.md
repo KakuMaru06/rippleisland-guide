@@ -1,18 +1,14 @@
 ---
-name: "はじまりの島"
+name: "カイルの旅立ち"
 episode: 1
 stage: 1
 icon: "🌅"
 difficulty: 1
 ingredients:
-  - tomato
-  - carrot
+  - lettuce
+  - meat
+  - buns
 recipes:
-  - tomato-soup
-points:
-  - "最初は畑のトマトとにんじんを絶やさないことが最優先。"
-  - "注文はトマトスープ中心なので、包丁＆まな板と鍋の前に人を配置しよう。"
-description: "チュートリアルを兼ねた最初のステージ。"
+  - lettuce-burger
+description: "包丁とフライパンの使い方を覚えよう"
 ---
-
-サンプルデータです。実際のステージ内容に合わせて書き換えてください。

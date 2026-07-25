@@ -1,0 +1,390 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { CollectionEntry } from 'astro:content';
+import { resolveMaterials } from '../lib/materials';
+import { isMultiStage, isContinuousStage, stageIndexHref } from '../lib/stages';
+
+// ステージ詳細の中身。通常ステージ（/stages/<slug>/）と
+// マルチプレイ専用（/stages/multi/<slug>/）の両方から使う。
+// フェーズを持つステージ（マルチ／ストーリー側の連続ステージ）は
+// 1ページに全フェーズを縦積みして表示する。
+interface Props {
+  entry: CollectionEntry<'stages'>;
+}
+const { entry } = Astro.props;
+const { Content } = await entry.render();
+const { name, icon, episode, stage, difficulty, description, points } = entry.data;
+
+// 連続ステージのフェーズ（参照を解決）
+const phases = entry.data.phases
+  ? await Promise.all(
+      entry.data.phases.map(async (p, idx) => ({
+        id: `phase-${idx + 1}`,
+        label: p.label,
+        icon: p.icon,
+        points: p.points ?? [],
+        difficulty: p.difficulty,
+        description: p.description,
+        ingredients: await resolveMaterials(p.ingredients, `${name} ${p.label} の素材`),
+        recipes: await resolveMaterials(p.recipes, `${name} ${p.label} のレシピ`),
+      }))
+    )
+  : [];
+
+const episodeLabel = isMultiStage(entry)
+  ? '👥 マルチプレイ'
+  : episode === 'sub'
+    ? 'サブストーリー'
+    : stage != null
+      ? `エピソード${episode} - ステージ${stage}`
+      : `エピソード${episode}`;
+const stars = difficulty ? '★'.repeat(difficulty) + '☆'.repeat(5 - difficulty) : null;
+const continuous = isContinuousStage(entry);
+
+// 一覧が別ページなので戻り先・ナビのアクティブ表示を切り替える
+const backHref = stageIndexHref(entry);
+const backLabel = isMultiStage(entry) ? '← マルチプレイ攻略に戻る' : '← ステージ攻略に戻る';
+
+// 出てくる素材・レシピ（素材・加工素材・レシピを解決）
+const ingredients = await resolveMaterials(entry.data.ingredients, `${name} の素材`);
+const recipes = await resolveMaterials(entry.data.recipes, `${name} のレシピ`);
+---
+<BaseLayout title={name} description={`${name}（${episodeLabel}）の攻略情報`} navHref={backHref}>
+  <a class="back" href={backHref}>{backLabel}</a>
+
+  <div class="detail-head">
+    <span class="detail-icon">{icon}</span>
+    <div>
+      <h1>{name}</h1>
+      <div class="tags">
+        <span class="episode-tag">{episodeLabel}</span>
+        {continuous && <span class="continuous-tag">🔁 {phases.length}フェーズ連続</span>}
+        {stars && <span class="stars">{stars}</span>}
+      </div>
+    </div>
+  </div>
+
+  {description && (
+    <section class="box">
+      <h2>このステージについて</h2>
+      <p>{description}</p>
+    </section>
+  )}
+
+  {phases.length > 0 && (
+    <>
+      <section class="box">
+        <h2>{isMultiStage(entry) ? 'このミッション' : 'このステージ'}全体で出てくるもの</h2>
+        <div class="table-wrap">
+          <table class="phase-table">
+            <thead>
+              <tr>
+                <th>フェーズ</th>
+                <th>素材</th>
+                <th>レシピ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {phases.map((p) => (
+                <tr>
+                  <th scope="row">
+                    <a href={`#${p.id}`}>{p.icon} {p.label}</a>
+                  </th>
+                  <td>
+                    {p.ingredients.map((i) => (
+                      <a class="cell-link" href={i.href}>{i.icon} {i.name}</a>
+                    ))}
+                  </td>
+                  <td>
+                    {p.recipes.map((r) => (
+                      <a class="cell-link" href={r.href}>{r.icon} {r.name}</a>
+                    ))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <nav class="phase-jump" aria-label="フェーズへ移動">
+        {phases.map((p) => (
+          <a class="jump-chip" href={`#${p.id}`}>{p.icon} {p.label}</a>
+        ))}
+      </nav>
+
+      {phases.map((p) => (
+        <section class="box phase-section" id={p.id}>
+          <h2 class="phase-title">
+            {p.icon} {p.label}
+            {p.difficulty && (
+              <span class="phase-stars">{'★'.repeat(p.difficulty) + '☆'.repeat(5 - p.difficulty)}</span>
+            )}
+          </h2>
+          {p.description && <p class="phase-desc">{p.description}</p>}
+          {p.ingredients.length > 0 && (
+            <>
+              <h3>出てくる素材</h3>
+              <div class="chips">
+                {p.ingredients.map((i) => (
+                  <a class="chip" href={i.href}>{i.icon} {i.name}</a>
+                ))}
+              </div>
+            </>
+          )}
+          {p.recipes.length > 0 && (
+            <>
+              <h3>出てくるレシピ</h3>
+              <div class="chips">
+                {p.recipes.map((r) => (
+                  <a class="chip" href={r.href}>{r.icon} {r.name}</a>
+                ))}
+              </div>
+            </>
+          )}
+          {p.points.length > 0 && (
+            <>
+              <h3>💡 攻略のポイント</h3>
+              <ul class="point-list">
+                {p.points.map((pt) => <li>{pt}</li>)}
+              </ul>
+            </>
+          )}
+        </section>
+      ))}
+    </>
+  )}
+
+  {ingredients.length > 0 && (
+    <section class="box">
+      <h2>出てくる素材</h2>
+      <div class="chips">
+        {ingredients.map((i) => (
+          <a class="chip" href={i.href}>{i.icon} {i.name}</a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {recipes.length > 0 && (
+    <section class="box">
+      <h2>出てくるレシピ</h2>
+      <div class="chips">
+        {recipes.map((r) => (
+          <a class="chip" href={r.href}>{r.icon} {r.name}</a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {points && points.length > 0 && (
+    <section class="box">
+      <h2>💡 攻略のポイント</h2>
+      <ul class="point-list">
+        {points.map((p) => <li>{p}</li>)}
+      </ul>
+    </section>
+  )}
+
+  {entry.body.trim() && (
+    <section class="box">
+      <h2>メモ</h2>
+      <Content />
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .back {
+    display: inline-block;
+    margin-bottom: 20px;
+    font-family: var(--font-data);
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .back:hover { text-decoration: underline; }
+  .detail-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .detail-icon {
+    font-size: 3rem;
+  }
+  .tags {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .episode-tag {
+    font-family: var(--font-data);
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    background: var(--paper-line);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .stars {
+    font-family: var(--font-data);
+    font-size: 0.85rem;
+    color: #c98a00;
+  }
+  .continuous-tag {
+    font-family: var(--font-data);
+    font-size: 0.78rem;
+    color: #6b4a00;
+    background: var(--butter-soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .phase-desc {
+    margin: 0 0 12px;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+  }
+  .phase-stars {
+    font-family: var(--font-data);
+    font-size: 0.8rem;
+    color: #c98a00;
+    margin-left: 8px;
+  }
+  .box {
+    background: var(--white);
+    border: 2px solid var(--paper-line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .box h2 {
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+  }
+  .point-list {
+    margin: 0;
+    padding-left: 1.2em;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--cream);
+    border: 2px solid var(--paper-line);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .chip:hover {
+    transform: translateY(-1px);
+    background: var(--white);
+  }
+
+  /* --- マルチプレイ専用ステージ（フェーズ表示） --- */
+  .table-wrap {
+    overflow-x: auto;
+  }
+  .phase-table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 480px;
+    font-size: 0.85rem;
+  }
+  .phase-table th,
+  .phase-table td {
+    border: 1px dashed var(--paper-line);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .phase-table thead th {
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+    background: var(--cream);
+  }
+  .phase-table tbody th {
+    white-space: nowrap;
+    font-weight: 700;
+  }
+  .phase-table tbody th a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .phase-table tbody th a:hover { text-decoration: underline; }
+  .cell-link {
+    display: inline-block;
+    margin-right: 10px;
+    color: var(--coral);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .cell-link:hover { text-decoration: underline; }
+
+  .phase-jump {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: var(--cream);
+    border: 2px solid var(--paper-line);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+  }
+  .jump-chip {
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--white);
+    border: 2px solid var(--paper-line);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.82rem;
+    white-space: nowrap;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .jump-chip:hover {
+    transform: translateY(-1px);
+    background: var(--butter, #ffe3a3);
+  }
+
+  .phase-section {
+    /* stickyナビの高さ分だけアンカー位置をオフセット */
+    scroll-margin-top: 70px;
+  }
+  .phase-title {
+    padding-bottom: 8px;
+    border-bottom: 3px dashed var(--paper-line);
+  }
+  .phase-section h3 {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    margin: 14px 0 8px;
+  }
+</style>
+
+<style is:global>
+  /* フェーズジャンプのアンカー移動をなめらかに（このページのみ） */
+  html:has(.phase-jump) {
+    scroll-behavior: smooth;
+  }
+</style>

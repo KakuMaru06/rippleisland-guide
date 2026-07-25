@@ -1,9 +1,10 @@
 ---
 name: "ミルク"
 icon: "🥛"
-difficulty: 1
 category: "ドリンク"
-ingredients: []
+difficulty: 1
+ingredients:
+  - item: "milk"
+    amount: "1"
+combineOnly: true
 ---
-
-Excelから転記した仮データです。材料・使う器具・説明・コツはゲーム内の内容に合わせて追記してください。

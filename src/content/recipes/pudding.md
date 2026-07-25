@@ -1,9 +1,11 @@
 ---
 name: "プリン"
 icon: "🍮"
-difficulty: 1
 category: "デザート・スイーツ"
-ingredients: []
+difficulty: 1
+ingredients:
+  - item: "pudding-mixture"
+    amount: "1"
+equipment:
+  - steamer
 ---
-
-Excelから転記した仮データです。材料・使う器具・説明・コツはゲーム内の内容に合わせて追記してください。

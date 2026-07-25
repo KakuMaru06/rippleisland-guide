@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, getEntries } from 'astro:content';
 import { base } from '../../lib/paths';
+import { resolveMaterials } from '../../lib/materials';
 
 export async function getStaticPaths() {
   const equipment = await getCollection('equipment');
@@ -22,6 +23,20 @@ const materials = entry.data.materials ? await getEntries(entry.data.materials) 
 const allRecipes = await getCollection('recipes');
 const usedIn = allRecipes.filter((r) =>
   (r.data.equipment ?? []).some((eq) => eq.slug === entry.slug)
+);
+
+// この器具でできる加工素材を逆引き（元素材つきで表示）
+const allIntermediates = await getCollection('intermediates');
+const makes = await Promise.all(
+  allIntermediates
+    .filter((m) => m.data.equipment?.slug === entry.slug)
+    .map(async (m) => ({
+      entry: m,
+      sources: await resolveMaterials(
+        m.data.sources.map((s) => s.item),
+        `置物:${name} → ${m.data.name}`
+      ),
+    }))
 );
 ---
 <BaseLayout title={name} description={`${name}の使い方と対応素材・レシピ`}>
@@ -55,11 +70,9 @@ const usedIn = allRecipes.filter((r) =>
     </section>
   )}
 
-  <section class="box">
-    <h2>対応素材</h2>
-    {materials.length === 0 ? (
-      <p class="empty">情報未登録です。</p>
-    ) : (
+  {materials.length > 0 && (
+    <section class="box">
+      <h2>対応素材</h2>
       <div class="chips">
         {materials.map((m) => (
           <a class="chip" href={`${base}/ingredients/${m.slug}/`}>
@@ -67,13 +80,40 @@ const usedIn = allRecipes.filter((r) =>
           </a>
         ))}
       </div>
-    )}
-  </section>
+    </section>
+  )}
 
-  <section class="box">
-    <h2>メモ</h2>
-    <Content />
-  </section>
+  {makes.length > 0 && (
+    <section class="box">
+      <h2>この器具でできる加工素材（{makes.length}）</h2>
+      <ul class="make-list">
+        {makes.map(({ entry: m, sources }) => (
+          <li>
+            <span class="from">
+              {sources.map((s, i) => (
+                <>
+                  {i > 0 && <span class="plus">＋</span>}
+                  <a class="chip" href={s.href}>{s.icon} {s.name}</a>
+                </>
+              ))}
+            </span>
+            <span class="arrow" aria-hidden="true">→</span>
+            {m.data.steps > 1 && <span class="steps">{m.data.steps}回</span>}
+            <a class="chip made" href={`${base}/intermediates/${m.slug}/`}>
+              {m.data.icon} {m.data.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {entry.body.trim() && (
+    <section class="box">
+      <h2>メモ</h2>
+      <Content />
+    </section>
+  )}
 
   {usedIn.length > 0 && (
     <section class="box">
@@ -167,5 +207,47 @@ const usedIn = allRecipes.filter((r) =>
   .chip:hover {
     transform: translateY(-1px);
     background: var(--white);
+  }
+  /* 元素材 → 加工素材 の一覧 */
+  .make-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .make-list li {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .make-list .from {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .make-list .plus {
+    font-family: var(--font-data);
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+  }
+  .make-list .arrow {
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+  .make-list .steps {
+    font-family: var(--font-data);
+    font-size: 0.72rem;
+    color: #6b4a00;
+    background: var(--butter-soft);
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
+  .make-list .chip.made {
+    background: var(--butter-soft);
+    border-color: var(--butter);
   }
 </style>

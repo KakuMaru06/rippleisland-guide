@@ -1,0 +1,16 @@
+---
+import { getCollection } from 'astro:content';
+import StageDetail from '../../../components/StageDetail.astro';
+import { isMultiStage } from '../../../lib/stages';
+
+// マルチプレイ専用ステージの詳細（/stages/multi/<slug>/）
+export async function getStaticPaths() {
+  const stages = await getCollection('stages');
+  return stages
+    .filter((entry) => isMultiStage(entry))
+    .map((entry) => ({ params: { slug: entry.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+---
+<StageDetail entry={entry} />

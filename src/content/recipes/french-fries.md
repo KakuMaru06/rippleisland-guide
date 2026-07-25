@@ -1,9 +1,11 @@
 ---
 name: "フライドポテト"
 icon: "🍟"
-difficulty: 1
 category: "おかず・メイン"
-ingredients: []
+difficulty: 1
+ingredients:
+  - item: "cut-potato"
+    amount: "1"
+equipment:
+  - fryer
 ---
-
-Excelから転記した仮データです。材料・使う器具・説明・コツはゲーム内の内容に合わせて追記してください。

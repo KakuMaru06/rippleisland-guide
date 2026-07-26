@@ -8,16 +8,27 @@ interface Props {
   source: 'farm' | 'treasure' | 'pantry';
   category: string;
   index?: number;
+  /** 役割タグを出すか。入手区分でグループ分けしている食材図鑑では見出しと重複するので false */
+  showRole?: boolean;
 }
-const { slug, name, icon, source, category, index = 0 } = Astro.props;
+const { slug, name, icon, source, category, index = 0, showRole = true } = Astro.props;
 const roleLabel = source === 'farm' ? 'ファーム' : source === 'treasure' ? 'トレジャー' : '常備';
+// FilterBar の検索対象。slug も含めるので "tomato" のようなローマ字でも引ける
+const filterText = [name, category, roleLabel, slug].join(' ');
 ---
-<a class="jar stagger-item" style={`--i: ${Math.min(index, 12)}`} href={`${base}/ingredients/${slug}/`}>
+<a
+  class="jar stagger-item"
+  style={`--i: ${Math.min(index, 12)}`}
+  href={`${base}/ingredients/${slug}/`}
+  data-filter-item
+  data-filter-text={filterText}
+  data-facet={category}
+>
   <span class="jar-lid" aria-hidden="true"></span>
-  <span class="jar-icon">{icon}</span>
+  <span class="jar-icon" aria-hidden="true">{icon}</span>
   <span class="jar-name">{name}</span>
   <span class="jar-category">{category}</span>
-  <span class={`role-tag ${source}`}><span class="dot"></span>{roleLabel}</span>
+  {showRole && <span class={`role-tag ${source}`}><span class="dot"></span>{roleLabel}</span>}
 </a>
 
 <style>
@@ -26,12 +37,12 @@ const roleLabel = source === 'farm' ? 'ファーム' : source === 'treasure' ? '
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-1);
     text-decoration: none;
     color: var(--ink);
     background: var(--white);
-    border-radius: 14px 14px 20px 20px;
-    padding: 26px 14px 16px;
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xl) var(--radius-xl);
+    padding: var(--space-6) var(--space-4) var(--space-4);
     box-shadow: 0 6px 0 var(--shadow);
     border: 2px solid var(--paper-line);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -47,25 +58,25 @@ const roleLabel = source === 'farm' ? 'ファーム' : source === 'treasure' ? '
     transform: translateX(-50%);
     width: 46%;
     height: 12px;
-    background: #b8895a;
-    border-radius: 6px;
+    background: var(--lid);
+    border-radius: var(--radius-sm);
   }
   .jar-icon {
-    font-size: 2.1rem;
+    font-size: var(--display-md);
     line-height: 1;
     margin-bottom: 2px;
   }
   .jar-name {
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 0.98rem;
+    font-size: var(--text-md);
   }
   .jar-category {
     font-family: var(--font-data);
-    font-size: 0.72rem;
+    font-size: var(--text-2xs);
     color: var(--ink-soft);
   }
   .jar .role-tag {
-    margin-top: 6px;
+    margin-top: var(--space-2);
   }
 </style>

@@ -1,25 +1,27 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
 import EquipmentCard from '../../components/EquipmentCard.astro';
-import { getCollection } from 'astro:content';
+import FilterBar from '../../components/FilterBar.astro';
+import { orderedEquipment } from '../../lib/order';
 
-const all = (await getCollection('equipment')).sort((a, b) =>
-  a.data.name.localeCompare(b.data.name, 'ja')
-);
+const all = await orderedEquipment();
 ---
 <BaseLayout title="置物図鑑" description="リップルアイランドの料理器具（置物）一覧">
-  <p class="eyebrow">Equipment</p>
-  <h1>置物図鑑</h1>
-  <p class="lead">キッチンに置く料理器具の一覧です。食材をこれらの器具で加工して料理を作ります。</p>
+  <PageHeader eyebrow="Equipment" title="置物図鑑" icon="🍳" accent="pantry">
+    <p class="lead">キッチンに置く料理器具の一覧です。食材をこれらの器具で加工して料理を作ります。</p>
+  </PageHeader>
 
   <div class="how-it-works">
-    <p class="how-title">🔧 加工の仕組み</p>
+    <p class="how-title"><span aria-hidden="true">🔧</span> 加工の仕組み</p>
     <p>
       食材を器具に置くと、それぞれの器具に応じた「動作」（切る・焼く・混ぜるなど）で加工されます。
       例えば <strong>包丁＆まな板</strong> にトマトを置いて1回「切る」と<strong>カットトマト</strong>に、
       2回切ると<strong>トマトのみじん切り</strong>になるなど、動作の回数によって加工結果が変わる器具もあります。
     </p>
   </div>
+
+  <FilterBar placeholder="器具名・動作で探す（例: 包丁 / 切る）" total={all.length} unit="種" />
 
   <div class="grid">
     {all.map((e, idx) => (
@@ -36,21 +38,17 @@ const all = (await getCollection('equipment')).sort((a, b) =>
 </BaseLayout>
 
 <style>
-  .lead {
-    color: var(--ink-soft);
-    margin-bottom: 20px;
-  }
   .how-it-works {
     background: var(--white);
     border: 2px dashed var(--paper-line);
-    border-radius: 14px;
-    padding: 16px 18px;
-    margin-bottom: 30px;
+    border-radius: var(--radius-lg);
+    padding: var(--space-4) var(--space-5);
+    margin-bottom: var(--space-7);
   }
   .how-title {
     font-family: var(--font-display);
     font-weight: 700;
-    margin: 0 0 8px;
+    margin: 0 0 var(--space-2);
   }
   .how-it-works p:not(.how-title) {
     color: var(--ink-soft);
@@ -60,6 +58,6 @@ const all = (await getCollection('equipment')).sort((a, b) =>
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 16px;
+    gap: var(--space-4);
   }
 </style>

@@ -1,0 +1,353 @@
+---
+// 一覧ページ用のクライアントサイド絞り込みバー。
+//
+// 使い方:
+//   1. 一覧ページの grid より前に <FilterBar total={n} placeholder="…" /> を置く
+//   2. 絞り込み対象のカードに data-filter-item / data-filter-text を持たせる
+//      （各カードコンポーネントが自前で出力するので、ページ側では何もしなくてよい）
+//   3. グループ分けしている一覧は 見出し＋grid を <section data-filter-group> で包む
+//      → グループ内が全部隠れたら見出しごと消える。件数バッジは data-filter-count
+//
+// 検索はカタカナ→ひらがな・全角→半角まで正規化して部分一致するので、
+// 「トマト」「とまと」「tomato」（slug）のどれでも引ける。
+interface Facet {
+  key: string;
+  label: string;
+  /**
+   * 読み上げ用の名前。label が記号（●○○）や絵文字を含むときに指定する。
+   * 指定しないとボタンの名前が「黒丸 白丸 白丸」のようになって用をなさない
+   */
+  srLabel?: string;
+}
+interface Props {
+  /** 検索欄のプレースホルダ（aria-label にも使う） */
+  placeholder: string;
+  /** 全件数。ステータス表示の分母 */
+  total: number;
+  /** 件数の単位 */
+  unit?: string;
+  /** 単一選択のファセット。空なら検索欄だけ */
+  facets?: Facet[];
+  /** ファセット群の aria-label */
+  facetLabel?: string;
+}
+const {
+  placeholder,
+  total,
+  unit = '件',
+  facets = [],
+  facetLabel = '絞り込み',
+} = Astro.props;
+---
+<div class="filter-bar" data-filter data-total={total} data-unit={unit}>
+  <div class="row">
+    <label class="search">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+      <input
+        type="search"
+        data-filter-input
+        placeholder={placeholder}
+        aria-label={placeholder}
+        autocomplete="off"
+        enterkeyhint="search"
+      />
+      <button type="button" class="clear" data-filter-clear hidden aria-label="絞り込みを解除する">✕</button>
+    </label>
+
+    {facets.length > 0 && (
+      <div class="facets" role="group" aria-label={facetLabel}>
+        <button type="button" class="facet is-on" data-facet="" aria-pressed="true">すべて</button>
+        {facets.map((f) => (
+          <button type="button" class="facet" data-facet={f.key} aria-pressed="false" aria-label={f.srLabel}>{f.label}</button>
+        ))}
+      </div>
+    )}
+
+    <p class="status" data-filter-status role="status" aria-live="polite">全{total}{unit}</p>
+  </div>
+</div>
+
+<p class="filter-empty" data-filter-empty hidden>
+  <span aria-hidden="true">🍳</span> 条件に合うものが見つかりませんでした。ことばを短くするか、「すべて」に戻してみてください。
+</p>
+
+<script>
+  // 「トマト」「とまと」「ﾄﾏﾄ」「tomato」を同じものとして扱うための正規化
+  function normalize(input: string) {
+    return input
+      .normalize('NFKC')
+      .toLowerCase()
+      .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+  }
+
+  for (const bar of document.querySelectorAll<HTMLElement>('[data-filter]')) {
+    // 対象は同じ main の中だけ（ページに複数バーがあっても混ざらないように）
+    const scope: ParentNode = bar.closest('main') ?? document;
+    const items = [...scope.querySelectorAll<HTMLElement>('[data-filter-item]')].map((el) => ({
+      el,
+      text: normalize(el.dataset.filterText ?? ''),
+      facet: el.dataset.facet ?? '',
+    }));
+    const groups = [...scope.querySelectorAll<HTMLElement>('[data-filter-group]')];
+    const input = bar.querySelector<HTMLInputElement>('[data-filter-input]')!;
+    const clearBtn = bar.querySelector<HTMLButtonElement>('[data-filter-clear]')!;
+    const status = bar.querySelector<HTMLElement>('[data-filter-status]')!;
+    const empty = scope.querySelector<HTMLElement>('[data-filter-empty]');
+    const facetBtns = [...bar.querySelectorAll<HTMLButtonElement>('[data-facet]')];
+    const total = Number(bar.dataset.total) || items.length;
+    const unit = bar.dataset.unit ?? '件';
+    let facet = '';
+
+    function apply(pushUrl = true) {
+      const tokens = normalize(input.value).split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const item of items) {
+        const hit =
+          (facet === '' || item.facet === facet) && tokens.every((t) => item.text.includes(t));
+        item.el.hidden = !hit;
+        if (hit) shown++;
+      }
+      for (const group of groups) {
+        const visible = group.querySelectorAll('[data-filter-item]:not([hidden])').length;
+        group.hidden = visible === 0;
+        const count = group.querySelector('[data-filter-count]');
+        if (count) count.textContent = String(visible);
+      }
+
+      const filtering = tokens.length > 0 || facet !== '';
+      status.textContent = filtering ? `${shown}${unit} / 全${total}${unit}` : `全${total}${unit}`;
+      clearBtn.hidden = !filtering;
+      // 狭い画面でスクロール中にチップ行をたたむかの判定に使う
+      bar.classList.toggle('has-facet', facet !== '');
+      if (empty) empty.hidden = shown !== 0;
+
+      // 絞り込んだ状態のURLをそのまま共有できるようにする
+      if (pushUrl) {
+        const url = new URL(location.href);
+        input.value ? url.searchParams.set('q', input.value) : url.searchParams.delete('q');
+        facet ? url.searchParams.set('f', facet) : url.searchParams.delete('f');
+        if (url.href !== location.href) history.replaceState(null, '', url);
+      }
+    }
+
+    input.addEventListener('input', () => apply());
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && input.value) {
+        e.preventDefault();
+        input.value = '';
+        apply();
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      input.value = '';
+      facet = '';
+      for (const b of facetBtns) {
+        const on = b.dataset.facet === '';
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', String(on));
+      }
+      apply();
+      input.focus();
+    });
+
+    for (const btn of facetBtns) {
+      btn.addEventListener('click', () => {
+        facet = btn.dataset.facet ?? '';
+        for (const b of facetBtns) {
+          const on = b === btn;
+          b.classList.toggle('is-on', on);
+          b.setAttribute('aria-pressed', String(on));
+        }
+        apply();
+      });
+    }
+
+    // 「Ctrl+/（Mac は ⌘+/）」で検索欄にフォーカス。
+    // 修飾キー無しの「/」単独だと、WCAG 2.1.4（単一文字のショートカット）に触れる。
+    // 音声入力や、キーを押し続けてしまう人が意図せず発火させるため、
+    // 無効化・再割当・フォーカス時限定のいずれかが要る＝修飾キー必須にするのが最小の対処
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== '/' || !(e.ctrlKey || e.metaKey) || e.altKey) return;
+      e.preventDefault();
+      input.focus();
+      input.select();
+    });
+
+    // ?q= / ?f= 付きで開かれたときは初期状態として反映する
+    const params = new URLSearchParams(location.search);
+    const q = params.get('q');
+    const f = params.get('f');
+    if (q) input.value = q;
+    if (f && facetBtns.some((b) => b.dataset.facet === f)) {
+      facet = f;
+      for (const b of facetBtns) {
+        const on = b.dataset.facet === f;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', String(on));
+      }
+    }
+    if (q || f) apply(false);
+  }
+</script>
+
+<style>
+  .filter-bar {
+    position: sticky;
+    /* sticky ヘッダーのすぐ下に貼りつく */
+    top: calc(var(--header-h) + 8px);
+    z-index: 20;
+    margin-bottom: var(--space-6);
+    padding: var(--space-3) var(--space-4);
+    background: var(--white);
+    border: 2px solid var(--paper-line);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 4px 0 var(--shadow);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex: 1;
+    min-width: 200px;
+    padding: var(--space-2) var(--space-3);
+    background: var(--cream);
+    /* 入力欄・ボタンの輪郭は WCAG 1.4.11 で 3:1 が要る。
+       --paper-line は白い帯の上で 1.4:1 しかなく、枠があること自体が見えない。
+       カードの枠（装飾）と違ってここは操作できる部品の境界なので --pantry(4.5:1) にする */
+    border: 2px solid var(--pantry);
+    border-radius: var(--radius-pill);
+  }
+  .search:focus-within {
+    border-color: var(--sea);
+  }
+  .search-icon {
+    font-size: var(--text-md);
+    line-height: 1;
+  }
+  .search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: var(--text-md);
+    color: var(--ink);
+    /* :focus-within で枠を光らせるのでリング自体は出さない */
+    outline: none;
+    /* Safari の検索欄の見た目を打ち消す */
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .search input::placeholder {
+    /* opacity を掛けるとクリーム地の上で 3.1:1 まで落ちる。--ink-soft そのままで 5.1:1 */
+    color: var(--ink-soft);
+    opacity: 1;
+  }
+  .search input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .clear {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--paper-line);
+    color: var(--ink);
+    font-size: var(--text-2xs);
+    cursor: pointer;
+  }
+  .clear:hover {
+    background: var(--butter);
+  }
+  .status {
+    margin: 0;
+    font-family: var(--font-data);
+    font-size: var(--text-xs);
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+
+  /* 広い画面では検索欄と同じ行に並べる（バーの高さを1行に抑えて sticky の占有を減らす） */
+  .facets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .facet {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--text-xs);
+    color: var(--ink-soft);
+    background: var(--cream);
+    /* 検索欄と同じ理由（1.4.11）。選択中は --butter の面で境界が分かるので枠も揃える */
+    border: 2px solid var(--pantry);
+    border-radius: var(--radius-pill);
+    padding: var(--space-1) var(--space-3);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .facet:hover {
+    background: var(--butter-soft);
+  }
+  .facet.is-on {
+    background: var(--butter);
+    color: #4a2e00;
+    border-color: var(--butter);
+  }
+
+  .filter-empty {
+    margin: 0 0 var(--space-6);
+    padding: var(--space-5) var(--space-5);
+    background: var(--butter-soft);
+    border-radius: var(--radius-md);
+    font-size: var(--text-md);
+    color: var(--butter-deep);
+  }
+
+  @media (max-width: 700px) {
+    .filter-bar {
+      padding: var(--space-2) var(--space-3);
+      margin-bottom: var(--space-5);
+    }
+    .row {
+      gap: var(--space-2);
+    }
+    .status {
+      font-size: var(--text-2xs);
+    }
+    /* 狭い画面ではチップを検索欄の下の行に落とし、1行の横スクロールにする */
+    .facets {
+      order: 3;
+      flex-basis: 100%;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin: 0 -12px;
+      padding: 2px var(--space-3);
+      scrollbar-width: none;
+    }
+    .facets::-webkit-scrollbar {
+      display: none;
+    }
+    .facet {
+      flex: none;
+      font-size: var(--text-xs);
+      padding: var(--space-1) var(--space-3);
+    }
+    /* スクロール中はチップ行をたたんで、sticky バーを検索欄1行分に縮める。
+       絞り込み中（has-facet）は状態が見えなくなるので畳まない */
+    :global(html.is-scrolled) .filter-bar:not(.has-facet) .facets {
+      display: none;
+    }
+  }
+</style>

@@ -1,36 +1,165 @@
 @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=M+PLUS+1+Code:wght@500&display=swap');
 
 :root {
-  /* ---- palette: 島のキッチンの食材から ---- */
-  --cream: #fff7e8;        /* まな板の上の紙、ベース背景 */
-  --paper-line: #ead9b8;   /* クラフト紙のライン */
-  --ink: #3b2a20;          /* 焦げ茶、本文 */
-  --ink-soft: #7a6650;     /* サブテキスト */
-  --coral: #ff6b4a;        /* キッチン役 */
+  /* ---- palette: 島のキッチンの食材から ----
+     昼と夜（ダークモード）の値を `light-dark(昼, 夜)` で1行にまとめている。
+     どちらが使われるかは下の `color-scheme` で決まる＝OS追従も手動切り替えも同じ1本で効く。
+     **各行の1行目は light-dark() に対応していないブラウザ用の保険**（古い環境は昼のまま）。
+     色を足すときは必ずこの2行1組で書くこと。
+
+     夜の考え方:
+     - 面は「クリーム＝紙」から「焦げ茶の厨房」へ。--white はカード面なので地より少し明るい茶
+     - 役割色は色相を保ったまま明暗を反転（淡色 *-soft は暗い面に、文字用 *-ink は明るく）
+     - --butter の塗りの上に乗る --butter-darkest だけは夜でも暗いまま */
+  --cream: #fff7e8;
+  --cream: light-dark(#fff7e8, #241c17);        /* まな板の上の紙／夜の厨房の床 */
+  --paper-line: #ead9b8;
+  --paper-line: light-dark(#ead9b8, #4b3b30);   /* クラフト紙のライン */
+  --ink: #3b2a20;
+  --ink: light-dark(#3b2a20, #f3e8d9);          /* 本文 */
+  --ink-soft: #7a6650;
+  --ink-soft: light-dark(#7a6650, #c0aa91);     /* サブテキスト */
+  --coral: #ff6b4a;
+  --coral: light-dark(#ff6b4a, #ff7b5c);        /* キッチン役 */
   --coral-soft: #ffe3da;
-  --butter: #ffb823;       /* ホール役 */
+  --coral-soft: light-dark(#ffe3da, #4a2b23);
+  --butter: #ffb823;
+  --butter: light-dark(#ffb823, #ffc247);       /* ホール役 */
   --butter-soft: #fff1d1;
-  --leaf: #3f9455;         /* ファーム役 */
+  --butter-soft: light-dark(#fff1d1, #40331a);
+  --leaf: #3f9455;
+  --leaf: light-dark(#3f9455, #5cb473);         /* ファーム役 */
   --leaf-soft: #e2f3e3;
-  --sea: #2482a6;          /* トレジャー役 */
+  --leaf-soft: light-dark(#e2f3e3, #263a2b);
+  --sea: #2482a6;
+  --sea: light-dark(#2482a6, #56b6d8);          /* トレジャー役。フォーカスリングにも使う */
   --sea-soft: #dcf0f5;
-  --pantry: #a06a3f;       /* 常備素材（はじめからある食材） */
+  --sea-soft: light-dark(#dcf0f5, #1e3a46);
+  --pantry: #a06a3f;
+  --pantry: light-dark(#a06a3f, #c08b5c);       /* 常備素材。入力欄の枠にも使う */
   --pantry-soft: #f1e4cf;
+  --pantry-soft: light-dark(#f1e4cf, #3b2d20);
   --white: #ffffff;
+  --white: light-dark(#ffffff, #2f2620);        /* カード・box の面 */
   --shadow: rgba(59, 42, 32, 0.14);
+  --shadow: light-dark(rgba(59, 42, 32, 0.14), rgba(0, 0, 0, 0.55));
+
+  /* ---- ink シェード: 淡色背景の上に小さい字を置くとき用 ----
+     役割色そのままだと WCAG AA(4.5:1) に届かないので、文字だけこのシェードを使う。
+     背景の淡色と .role-tag のドットは元の色のまま＝役割と色の対応は保たれる。
+     昼は暗い側・夜は明るい側で、いずれも対応する *-soft 背景で 4.8:1 以上 */
+  --coral-ink: #a64630;
+  --coral-ink: light-dark(#a64630, #ffab93);
+  --leaf-ink: #317443;
+  --leaf-ink: light-dark(#317443, #8fd6a3);
+  --sea-ink: #1e6e8c;
+  --sea-ink: light-dark(#1e6e8c, #8ad4ee);
+  --pantry-ink: #855834;
+  --pantry-ink: light-dark(#855834, #dfb185);
+  --butter-ink: #8a5a00;
+  --butter-ink: light-dark(#8a5a00, #f5cd6b);   /* ★の色にも使う */
+
+  /* ---- コンポーネント固有だった色をここへ集約 ---- */
+  --wood: #6b4a34;
+  --wood: light-dark(#6b4a34, #3a281d);         /* 看板（ヘッダー）の板 */
+  --wood-dark: #573a28;
+  --wood-dark: light-dark(#573a28, #2b1d15);
+  --wood-edge: #3f2a1c;
+  --wood-edge: light-dark(#3f2a1c, #1a110b);    /* 板の下端 */
+  --wood-stripe: #cbb27a;
+  --wood-stripe: light-dark(#cbb27a, #7a6642);  /* 看板のストライプ */
+  --wood-text: #f3e6d3;
+  --wood-text: light-dark(#f3e6d3, #f0e2ce);    /* 板の上の文字 */
+  --wood-text-soft: #e8d9c2;
+  --wood-text-soft: light-dark(#e8d9c2, #d3c0a5);
+  --lid: #b8895a;
+  --lid: light-dark(#b8895a, #8d6b48);          /* 瓶のふた（素材・置物・ステージ） */
+  --lid-herb: #8a9a6b;
+  --lid-herb: light-dark(#8a9a6b, #6d7a55);     /* 加工素材のふた */
+  --herb: #4a6a3a;
+  --herb: light-dark(#4a6a3a, #9dbd80);         /* 加工素材のアクセント */
+  --herb-soft: #e9f0e0;
+  --herb-soft: light-dark(#e9f0e0, #2b3524);
+  --herb-line: #c3d4ad;
+  --herb-line: light-dark(#c3d4ad, #4c5a3c);
+  --butter-deep: #6b4a00;
+  --butter-deep: light-dark(#6b4a00, #f5cd6b);  /* 黄系の見出し文字 */
+  --butter-darkest: #4a2e00;                    /* 黄色い面の上に乗る文字。夜も暗いまま */
+
+  /* ---- タイポスケール: 26種類あった font-size をこの10段に丸める ---- */
+  --text-2xs: 0.72rem;   /* バッジ・注釈 */
+  --text-xs: 0.8rem;     /* データ表記・メタ */
+  --text-sm: 0.86rem;    /* 補足文・チップ */
+  --text-md: 0.95rem;    /* カード内本文・box の見出し */
+  --text-base: 1rem;     /* 本文・カード名 */
+  --text-lg: 1.3rem;     /* グループ見出し。カード名(--text-base)との中間段をはっきりさせる */
+  --text-xl: 1.5rem;
+  --display-sm: 1.8rem;
+  --display-md: 2.1rem;
+  --display-lg: 3rem;    /* 詳細ページの大アイコン */
+
+  /* ---- 余白: 4の倍数グリッド ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* ---- 角丸 ---- */
+  --radius-xs: 4px;
+  --radius-sm: 6px;      /* 伝票（レシピカード）。紙らしさを出す意図的な小ささ */
+  --radius-md: 12px;
+  --radius-lg: 14px;     /* ジャー型カード。瓶の丸み。この2つは例外として維持する */
+  --radius-xl: 20px;
+  --radius-pill: 999px;
 
   --font-display: 'M PLUS Rounded 1c', sans-serif;
   --font-body: 'Zen Kaku Gothic New', sans-serif;
   --font-data: 'M PLUS 1 Code', monospace;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* sticky ヘッダーの実測高さ。Nav.astro のスクリプトが ResizeObserver で上書きする。
+     sticky な絞り込みバー・フェーズナビの top と、アンカーの scroll-margin-top に使う */
+  --header-h: 92px;
+
+  /* 昼夜の切り替えはここが本体。light-dark() の解決と、スクロールバー・検索欄の × など
+     ブラウザ既定のUIの見た目が、両方これに従う。既定は OS 追従（light dark） */
+  color-scheme: light dark;
+}
+
+/* ===== 昼夜の手動切り替え（ThemeToggle.astro） =====
+   看板のボタンが <html data-theme="light|dark"> を立てる。属性が無ければ OS 追従。
+   ここで color-scheme を固定すると、上の light-dark() が全部それに従う＝
+   トークンの定義を二重に持たなくてよい。**コンポーネント側には色を書かないこと。**
+   なお、この属性は BaseLayout の head 内スクリプトが描画前に付けるので、
+   保存した設定で開いても一瞬ライトが見える（FOUC）ことはない */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 * {
   box-sizing: border-box;
 }
 
+/* カード類は display:flex / block を持つので、UA の [hidden]{display:none} が負ける。
+   絞り込みで hidden を立てて隠す仕組みが全カードで効くように強制する */
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
+  /* アンカーで飛んだ先・Tab で戻った先が sticky な看板の下に隠れないようにする。
+     scroll-margin-top を要素ごとに書くより確実（フォーカス移動のスクロールにも効く） */
+  scroll-padding-top: calc(var(--header-h) + var(--space-2));
 }
 
 @keyframes stagger-in {
@@ -80,6 +209,13 @@ h1, h2, h3, h4 {
   margin: 0 0 0.5em;
 }
 
+/* h1 はブラウザ既定の 2em 任せだったので、ページごとに大きさが揃っていなかった。
+   一覧は PageHeader.astro の帯（clamp で 1.5〜2.1rem）、詳細は .detail-head、
+   それ以外はこの既定値、の3パターンに集約する */
+h1 {
+  font-size: var(--display-sm);
+}
+
 a {
   color: inherit;
 }
@@ -91,15 +227,156 @@ button:focus-visible {
   border-radius: 4px;
 }
 
+/* スキップ先の <main> は tabindex="-1" でフォーカスを受けるだけなので、
+   飛んだ直後にページ全体が枠で囲まれて見えないようにリングは出さない */
+main:focus {
+  outline: none;
+}
+
+/* 本文へスキップ。画面外に置き、Tab でフォーカスされたときだけ看板の上に出す。
+   display:none や visibility:hidden はフォーカス自体を奪うので使わない */
+.skip-link {
+  /* absolute だとページを下までスクロールした状態で Shift+Tab して戻ったとき、
+     文書の先頭＝画面外に出てしまう。fixed なら常に見える位置に出る */
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 60;
+  transform: translateY(-200%);
+  background: var(--butter);
+  color: var(--butter-darkest);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-md);
+  text-decoration: none;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 4px 0 var(--shadow);
+  transition: transform 0.15s var(--ease-out);
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+
 .container {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 var(--space-5);
+}
+
+/* 本文の器（BaseLayout の <main>）。狭い画面では sticky 看板＋見出し帯＋絞り込みバーで
+   一等地が埋まるので、ここから先の余白は詰める */
+.page-main {
+  padding-top: var(--space-8);
+  min-height: 60vh;
+}
+@media (max-width: 700px) {
+  .page-main {
+    padding-top: var(--space-4);
+  }
+}
+
+/* ===== 共通ユーティリティ =====
+   もとは一覧・詳細の各ファイルに同じ実装がコピーされていたもの。
+   ここを直せば全ページに効く。個別に変えたいときは各 .astro の
+   scoped style で上書きできる（Astro の scoped は属性セレクタ分だけ強い） */
+
+/* ページ冒頭のリード文 */
+.lead {
+  color: var(--ink-soft);
+  margin-bottom: var(--space-5);
+}
+
+/* 「← 一覧に戻る」 */
+.back {
+  display: inline-block;
+  margin-bottom: var(--space-5);
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+.back:hover { text-decoration: underline; }
+
+/* 詳細ページのアイコン＋タイトル */
+.detail-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+/* 一覧の帯（最大2.1rem）より一段小さく。詳細は絵文字アイコンが主役なので釣り合う */
+.detail-head h1 {
+  font-size: var(--text-xl);
+  margin: 0;
+}
+
+/* 詳細ページの白い囲み */
+.box {
+  background: var(--white);
+  border: 2px solid var(--paper-line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  margin-bottom: var(--space-4);
+}
+.box h2 {
+  font-size: var(--text-md);
+  margin-bottom: var(--space-3);
+}
+
+/* 素材・器具などへのリンクチップ */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2px solid var(--paper-line);
+  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+/* リンクでない .chip（器具・動作の表示だけのもの）は持ち上げない */
+a.chip:hover {
+  transform: translateY(-1px);
+  background: var(--white);
+}
+
+/* 一覧のグループ見出し */
+.group-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-lg);
+  margin: var(--space-7) 0 var(--space-4);
+  padding-bottom: var(--space-2);
+  border-bottom: 3px dashed var(--paper-line);
+}
+.group-title a {
+  color: inherit;
+  text-decoration: none;
+}
+.group-title a:hover { text-decoration: underline; }
+
+/* 狭い画面ではグループの区切りを詰める。
+   .group-title の定義より後に置くこと（同じ詳細度なので、前に書くと base 側が勝つ） */
+@media (max-width: 700px) {
+  .group-title {
+    margin-bottom: var(--space-3);
+  }
+  /* 最初の見出しの上マージンは、絞り込みバーの下マージン(20px)と重なって二重に空くだけ。
+     2つ目以降はグループの区切りとして必要なので残す */
+  .group:first-of-type .group-title {
+    margin-top: var(--space-2);
+  }
 }
 
 .eyebrow {
   font-family: var(--font-data);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.08em;
   color: var(--ink-soft);
   text-transform: uppercase;
@@ -108,29 +385,53 @@ button:focus-visible {
 .role-tag {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   font-family: var(--font-data);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   font-weight: 500;
   padding: 3px 10px 3px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   white-space: nowrap;
 }
 
-.role-tag.farm { background: var(--leaf-soft); color: var(--leaf); }
-.role-tag.treasure { background: var(--sea-soft); color: var(--sea); }
-.role-tag.pantry { background: var(--pantry-soft); color: var(--pantry); }
-.role-tag.kitchen { background: var(--coral-soft); color: var(--coral); }
-.role-tag.hall { background: var(--butter-soft); color: #8a5a00; }
+/* --dot は役割そのものの色、color は同系の暗いシェード（AA 用） */
+.role-tag.farm { background: var(--leaf-soft); color: var(--leaf-ink); --dot: var(--leaf); }
+.role-tag.treasure { background: var(--sea-soft); color: var(--sea-ink); --dot: var(--sea); }
+.role-tag.pantry { background: var(--pantry-soft); color: var(--pantry-ink); --dot: var(--pantry); }
+.role-tag.kitchen { background: var(--coral-soft); color: var(--coral-ink); --dot: var(--coral); }
+/* ホールだけ元からドットも #8a5a00（--butter は淡色背景に埋もれる）なので currentColor のまま */
+.role-tag.hall { background: var(--butter-soft); color: var(--butter-ink); }
 
 .role-tag .dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--dot, currentColor);
 }
 
+/* 難易度の表示。ステージは★5段階・レシピは●3段階で尺度が違うので、
+   粒の形と色を変えて「同じものさしではない」と分かるようにしている */
 .stars {
   font-family: var(--font-data);
   letter-spacing: 2px;
+  color: var(--butter-ink);
+}
+.level {
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  letter-spacing: 1px;
+  color: var(--coral-ink);
+  white-space: nowrap;
+}
+
+/* グループ見出しの件数バッジ。絞り込み時はスクリプトが中身を書き換える。
+   文字は --ink（--ink-soft だと --paper-line の上で 3.9:1 しかなく AA 未達） */
+.group-count {
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--paper-line);
+  border-radius: var(--radius-pill);
+  padding: 1px 10px;
 }

@@ -1,5 +1,6 @@
 ---
 import { base } from '../lib/paths';
+import ThemeToggle from './ThemeToggle.astro';
 interface Props {
   /** ページ側からアクティブなリンクを指定したいときに使う */
   activeHref?: string;
@@ -25,29 +26,167 @@ const activeHref = activeOverride ??
         .filter((l) => l.href !== `${base}/` && path.startsWith(l.href))
         .sort((a, b) => b.href.length - a.href.length)[0]?.href);
 ---
-<header class="signboard">
+<header class="signboard" data-signboard>
   <div class="container signboard-inner">
     <a class={`brand`} href={`${base}/`}>
-      <span class="brand-icon">🏝️</span>
+      <span class="brand-icon" aria-hidden="true">🏝️</span>
       <span class="brand-text">
         <span class="brand-title">リップルアイランド 攻略ノート</span>
         <span class="brand-sub">カイルとキャルのレストラン</span>
       </span>
     </a>
-    <nav class="links" aria-label="サイト内ナビゲーション">
+    <nav class="links" aria-label="サイト内ナビゲーション" data-links>
       {links.map((l) => (
-        <a href={l.href} class={l.href === activeHref ? 'active' : ''}>{l.label}</a>
+        <a
+          href={l.href}
+          class={l.href === activeHref ? 'active' : ''}
+          aria-current={l.href === activeHref ? 'page' : undefined}
+        >{l.label}</a>
       ))}
     </nav>
+    <ThemeToggle />
   </div>
 </header>
 
+<script>
+  const header = document.querySelector<HTMLElement>('[data-signboard]');
+  if (header) {
+    // sticky な絞り込みバー・フェーズナビとアンカー位置が実際の看板の高さに追従するよう、
+    // --header-h を実測値で更新する（モバイルは2段になって高さが変わるため）
+    const syncHeight = () =>
+      document.documentElement.style.setProperty(
+        '--header-h',
+        `${Math.round(header.getBoundingClientRect().height)}px`
+      );
+    syncHeight();
+
+    // たたむ／開くアニメーション（180ms）の最中は --header-h を書かない。
+    // 毎フレーム書くと、この変数を top に使っている sticky な絞り込みバーが
+    // 同じ数だけ動いてスクロール位置を揺らし、伸び縮みのループを助長する。
+    // 動き終わったら transitionend で1回だけ確定させる
+    let animating = false;
+    let settle = 0;
+    const settleSoon = () => {
+      // transitionend は途中で中断されると飛ばないので、保険のタイマーで必ず戻す。
+      // ここを外すと --header-h が古い値のまま固まる
+      clearTimeout(settle);
+      settle = window.setTimeout(() => {
+        animating = false;
+        syncHeight();
+      }, 260);
+    };
+    header.addEventListener('transitionrun', () => {
+      animating = true;
+      settleSoon();
+    });
+    header.addEventListener('transitionend', () => {
+      clearTimeout(settle);
+      animating = false;
+      syncHeight();
+    });
+    header.addEventListener('transitioncancel', settleSoon);
+    new ResizeObserver(() => {
+      if (!animating) syncHeight();
+    }).observe(header);
+
+    // 少しスクロールしたら看板を薄くたたむ（一覧を見ている間の占有面積を減らす）。
+    //
+    // しきい値が1本だと、たたんだ分（狭い画面で約50px）だけ本文が上にずれて
+    // scrollY がしきい値をまたぎ直し、たたむ→開く→たたむ…を繰り返す。
+    // たたむ側と開く側で別のしきい値を持たせて（ヒステリシス）その往復を断つ。
+    // 差（68px）は看板が縮む量より大きくしておくこと
+    const CONDENSE_AT = 80;
+    const EXPAND_AT = 12;
+    let condensed = false;
+
+    // レイアウトの読み取りが無いので rAF で挟む必要はない。
+    // 状態が変わるときだけ DOM を触る（同じ値を毎回 toggle しない）
+    const apply = () => {
+      const y = window.scrollY;
+      const next = condensed ? y > EXPAND_AT : y > CONDENSE_AT;
+      if (next === condensed) return;
+      condensed = next;
+      header.classList.toggle('is-condensed', next);
+      // 絞り込みバー側もこの状態に合わせて縮むので、html にも印を付ける
+      document.documentElement.classList.toggle('is-scrolled', next);
+    };
+
+    addEventListener('scroll', apply, { passive: true });
+    apply();
+  }
+
+  // ---- 狭い画面のリンク列（横スクロール）を「続きがある」と分かる形にする ----
+  const strip = document.querySelector<HTMLElement>('[data-links]');
+  if (strip) {
+    // 端のフェードを出す／消す。スクロールできる向きにだけ掛ける
+    const syncFade = () => {
+      const max = strip.scrollWidth - strip.clientWidth;
+      // 端ちょうどで残る 1px 程度の誤差は「まだ続く」と見なさない
+      strip.classList.toggle('can-left', strip.scrollLeft > 2);
+      strip.classList.toggle('can-right', strip.scrollLeft < max - 2);
+    };
+    strip.addEventListener('scroll', syncFade, { passive: true });
+    new ResizeObserver(syncFade).observe(strip);
+    syncFade();
+
+    // 現在地が画面外にあると、そもそもその項目が無いように見える。
+    // 開いた時点で中央に寄せる（ページ自体は動かさないよう scrollLeft を直接書く）
+    const current = strip.querySelector<HTMLElement>('.active');
+    if (current) {
+      strip.scrollLeft = Math.max(
+        0,
+        current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2
+      );
+      syncFade();
+    }
+
+    // 初回だけ軽く振って、横に動くことを見せる。
+    // 端に張り付いていると「切れているだけ」に見えてしまうため
+    const canScroll = strip.scrollWidth - strip.clientWidth > 8;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (canScroll && !reduced && !sessionStorage.getItem('nav-hinted')) {
+      sessionStorage.setItem('nav-hinted', '1');
+      const from = strip.scrollLeft;
+      setTimeout(() => {
+        strip.scrollTo({ left: from + 28, behavior: 'smooth' });
+        setTimeout(() => strip.scrollTo({ left: from, behavior: 'smooth' }), 380);
+      }, 500);
+    }
+  }
+</script>
+
 <style>
   .signboard {
-    position: relative;
-    background: linear-gradient(180deg, #6b4a34, #573a28);
-    border-bottom: 6px solid #3f2a1c;
-    padding-top: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: linear-gradient(180deg, var(--wood), var(--wood-dark));
+    border-bottom: 6px solid var(--wood-edge);
+    padding-top: var(--space-4);
+    transition: padding 0.18s var(--ease-out);
+    /* 看板が縮むとブラウザのスクロールアンカリングが本文の位置を保とうと
+       scrollY を補正し、それがまたしきい値をまたいで伸び縮みを誘発する。
+       自分の高さ変化は補正しなくてよいので切る */
+    overflow-anchor: none;
+  }
+  /* スクロール中の圧縮状態。高さだけ縮めて文字サイズは変えない（読み位置が揺れないように） */
+  .signboard.is-condensed {
+    padding-top: var(--space-2);
+    box-shadow: 0 6px 14px rgba(59, 42, 32, 0.22);
+  }
+  .signboard.is-condensed .signboard-inner {
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-2);
+  }
+  .signboard.is-condensed .brand-sub {
+    /* たたんだときはサブタイトルを畳んで1行に */
+    max-height: 0;
+    opacity: 0;
+  }
+  /* 濃色の看板上では青のフォーカスリングがほぼ見えないのでバターに差し替える */
+  .signboard a:focus-visible,
+  .signboard button:focus-visible {
+    outline-color: var(--butter);
   }
   .signboard::before {
     content: '';
@@ -58,10 +197,10 @@ const activeHref = activeOverride ??
     width: 90%;
     max-width: 900px;
     height: 6px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     background: repeating-linear-gradient(
       90deg,
-      #cbb27a 0 22px,
+      var(--wood-stripe) 0 22px,
       transparent 22px 40px
     );
     opacity: 0.6;
@@ -71,50 +210,72 @@ const activeHref = activeOverride ??
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 12px;
-    padding-top: 10px;
-    padding-bottom: 14px;
+    /* サイト名＋リンク7つ＋テーマボタンで container の内寸1000pxにぎりぎり収まっている
+       （実測 980px）。ここと .links の gap、.links a の padding のどれを広げても
+       看板が2段になって高さが倍になるので触らないこと */
+    gap: var(--space-2);
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-4);
   }
   .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-3);
     text-decoration: none;
-    color: var(--cream);
+    /* 板の上の文字は必ず --wood-text。--cream（＝ページの地）を使うと、
+       夜は地が焦げ茶になるのでサイト名が板と同化して読めなくなる */
+    color: var(--wood-text);
+    /* flex アイテムの既定 min-width:auto だと、看板の名前（内容312px）が
+       320px 幅の画面で container の内寸を押し広げ、ページ全体に横スクロールが出る。
+       縮めることを許して、あふれる分は下の ellipsis で処理する */
+    min-width: 0;
   }
   .brand-icon {
     font-size: 1.8rem;
     filter: drop-shadow(0 2px 0 rgba(0,0,0,0.25));
+    /* 島アイコンは潰さない。縮むのは文字側だけ */
+    flex: none;
   }
   .brand-text {
     display: flex;
     flex-direction: column;
     line-height: 1.2;
+    min-width: 0;
   }
   .brand-title {
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: 1.05rem;
+    font-size: var(--text-base);
+    /* 折り返して看板が2段になるより、末尾を … で切る */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .brand-sub {
     font-family: var(--font-data);
-    font-size: 0.72rem;
-    color: #e8d9c2;
+    font-size: var(--text-2xs);
+    color: var(--wood-text-soft);
     letter-spacing: 0.03em;
+    max-height: 1.4em;
+    overflow: hidden;
+    transition: max-height 0.18s var(--ease-out), opacity 0.18s var(--ease-out);
   }
   .links {
     display: flex;
-    gap: 6px;
+    gap: var(--space-1);
     flex-wrap: wrap;
   }
   .links a {
     text-decoration: none;
-    color: #f3e6d3;
+    color: var(--wood-text);
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 0.92rem;
-    padding: 8px 14px;
-    border-radius: 999px;
+    font-size: var(--text-md);
+    /* 縦は44pxのタップ目標に乗せる。横は詰める:
+       リンク7項目＋ブランドが container の内寸(1000px)を超えると2段に折り返して
+       看板が倍の高さになるため、ここは広げないこと */
+    padding: var(--space-3);
+    border-radius: var(--radius-pill);
     background: rgba(255,255,255,0.06);
     transition: background 0.15s ease, transform 0.15s ease;
   }
@@ -124,6 +285,106 @@ const activeHref = activeOverride ??
   }
   .links a.active {
     background: var(--butter);
-    color: #4a2e00;
+    color: var(--butter-darkest);
+  }
+
+  /* リンク列（7項目・約680px）とブランドが1行に収まらない幅では、
+     リンクを折り返さず1行の横スクロールにする。
+     3段に折り返して sticky な看板が画面の2割を占めるのを防ぐ */
+  @media (max-width: 1039px) {
+    .signboard {
+      padding-top: var(--space-3);
+    }
+    /* 2段（サイト名＋テーマボタン／リンク列）に組む。
+       flex の縦積みだと「複数行フレックス＝行の幅が最大アイテムで決まる」せいで
+       子が画面幅を超えて伸び、320px でページ全体に横スクロールが出ていた。
+       grid なら列幅を明示できる。**1列目の minmax(0, 1fr) は必須**
+       （grid アイテムの自動最小サイズは min-content なので、0 を明示しないと同じ罠を踏む） */
+    .signboard-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'brand toggle'
+        'links links';
+      align-items: center;
+      gap: var(--space-2);
+      padding-top: var(--space-2);
+      padding-bottom: var(--space-2);
+    }
+    .brand {
+      grid-area: brand;
+    }
+    .theme-toggle {
+      grid-area: toggle;
+    }
+    .links {
+      grid-area: links;
+    }
+    .brand-sub {
+      /* 縦を稼ぐため常にたたむ */
+      max-height: 0;
+      opacity: 0;
+    }
+    .brand-icon {
+      font-size: 1.4rem;
+    }
+    /* スクロール後はブランド名を畳んで、島アイコン＋リンク＋テーマボタンの1行にする
+       （sticky ヘッダーが画面を食う量を 18% → 8% 程度まで落とす） */
+    .signboard.is-condensed .signboard-inner {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: 'brand links toggle';
+      gap: var(--space-3);
+    }
+    .signboard.is-condensed .brand-text {
+      display: none;
+    }
+    .signboard.is-condensed .links {
+      min-width: 0;
+      margin-left: 0;
+      /* たたむと同じ行にテーマボタンが並ぶ。右の負マージン（画面端まで流す指定）を
+         残すと、スクロールするリンクがボタンの下に潜り込んで重なる */
+      margin-right: 0;
+    }
+    .links {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      /* スナップは付けない: 先頭項目のスナップ位置が padding-left(20px) なので
+         scrollLeft が 0 に戻れず、左端のフェードが出っぱなしになる */
+      /* container の左右paddingを食い破って端まで流す */
+      margin: 0 -20px;
+      padding: 2px var(--space-5) var(--space-1);
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+
+      /* 端をぼかして「まだ続く」ことを示す。板のグラデーションの上に乗るので、
+         色を重ねるのではなくマスクで透かす。スクロールできる向きだけ掛かるよう
+         --fade-l / --fade-r をスクリプトが付けるクラスで切り替える */
+      --fade-l: 0px;
+      --fade-r: 0px;
+      -webkit-mask-image: linear-gradient(
+        90deg,
+        transparent 0,
+        #000 var(--fade-l),
+        #000 calc(100% - var(--fade-r)),
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        90deg,
+        transparent 0,
+        #000 var(--fade-l),
+        #000 calc(100% - var(--fade-r)),
+        transparent 100%
+      );
+    }
+    .links.can-left { --fade-l: 30px; }
+    .links.can-right { --fade-r: 30px; }
+    .links::-webkit-scrollbar {
+      display: none;
+    }
+    .links a {
+      flex: none;
+      font-size: var(--text-sm);
+      padding: var(--space-2) var(--space-3);
+    }
   }
 </style>

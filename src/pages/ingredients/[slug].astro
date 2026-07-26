@@ -3,6 +3,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { base } from '../../lib/paths';
 import { stageHref } from '../../lib/stages';
+import Icon from '../../components/Icon.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import PrevNext from '../../components/PrevNext.astro';
+import { ingredientGroups, flatten, siblings } from '../../lib/order';
 
 export async function getStaticPaths() {
   const ingredients = await getCollection('ingredients');
@@ -41,6 +45,9 @@ for (const m of madeInto) {
 }
 const processedBy = allEquipment.filter((eq) => equipmentSlugs.has(eq.slug));
 
+// 一覧と同じ並びでの前後（src/lib/order.ts が唯一の定義）
+const { prev, next } = siblings(flatten(await ingredientGroups()), entry.slug);
+
 // この食材が出てくるステージ（フェーズ内も含む）
 const allStages = await getCollection('stages');
 const appearsIn = allStages.filter(
@@ -50,10 +57,10 @@ const appearsIn = allStages.filter(
 );
 ---
 <BaseLayout title={name} description={`${name}の入手方法と使用レシピ`}>
-  <a class="back" href={`${base}/ingredients/`}>← 食材図鑑に戻る</a>
+  <Breadcrumb items={[{ label: '食材図鑑', href: `${base}/ingredients/` }, { label: name }]} />
 
   <div class="detail-head">
-    <span class="detail-icon">{icon}</span>
+    <span class="detail-icon" aria-hidden="true">{icon}</span>
     <div>
       <h1>{name}</h1>
       <div class="tags">
@@ -83,7 +90,7 @@ const appearsIn = allStages.filter(
       <div class="chips">
         {processedBy.map((eq) => (
           <a class="chip" href={`${base}/equipment/${eq.slug}/`}>
-            {eq.data.icon} {eq.data.name}
+            <Icon icon={eq.data.icon} /> {eq.data.name}
             {eq.data.action && <span class="chip-action">{eq.data.action}</span>}
           </a>
         ))}
@@ -97,7 +104,7 @@ const appearsIn = allStages.filter(
       <div class="chips">
         {madeInto.map((m) => (
           <a class="chip" href={`${base}/intermediates/${m.slug}/`}>
-            {m.data.icon} {m.data.name}
+            <Icon icon={m.data.icon} /> {m.data.name}
           </a>
         ))}
       </div>
@@ -115,7 +122,7 @@ const appearsIn = allStages.filter(
       <ul class="used-list">
         {usedIn.map((r) => (
           <li>
-            <a href={`${base}/recipes/${r.slug}/`}>{r.data.icon} {r.data.name}</a>
+            <a href={`${base}/recipes/${r.slug}/`}><Icon icon={r.data.icon} /> {r.data.name}</a>
           </li>
         ))}
       </ul>
@@ -128,60 +135,41 @@ const appearsIn = allStages.filter(
       <div class="chips">
         {appearsIn.map((s) => (
           <a class="chip" href={stageHref(s)}>
-            {s.data.icon} {s.data.name}
+            <Icon icon={s.data.icon} /> {s.data.name}
           </a>
         ))}
       </div>
     </section>
   )}
+
+  <PrevNext
+    prev={prev && { href: `${base}/ingredients/${prev.slug}/`, name: prev.data.name, icon: prev.data.icon }}
+    next={next && { href: `${base}/ingredients/${next.slug}/`, name: next.data.name, icon: next.data.icon }}
+    indexHref={`${base}/ingredients/`}
+    indexLabel="食材図鑑の一覧へ"
+  />
 </BaseLayout>
 
 <style>
-  .back {
-    display: inline-block;
-    margin-bottom: 20px;
-    font-family: var(--font-data);
-    font-size: 0.82rem;
-    color: var(--ink-soft);
-    text-decoration: none;
-  }
-  .back:hover { text-decoration: underline; }
-  .detail-head {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 24px;
-  }
   .detail-icon {
-    font-size: 3rem;
+    font-size: var(--display-lg);
   }
   .tags {
     display: flex;
-    gap: 8px;
-    margin-top: 6px;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
   }
   .category-tag {
     font-family: var(--font-data);
-    font-size: 0.78rem;
+    font-size: var(--text-xs);
     color: var(--ink-soft);
     background: var(--paper-line);
-    padding: 3px 10px;
-    border-radius: 999px;
-  }
-  .box {
-    background: var(--white);
-    border: 2px solid var(--paper-line);
-    border-radius: 14px;
-    padding: 18px 20px;
-    margin-bottom: 16px;
-  }
-  .box h2 {
-    font-size: 0.95rem;
-    margin-bottom: 10px;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
   }
   .empty {
     color: var(--ink-soft);
-    font-size: 0.88rem;
+    font-size: var(--text-sm);
   }
   .used-list {
     list-style: none;
@@ -189,40 +177,25 @@ const appearsIn = allStages.filter(
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-2);
   }
   .used-list a {
     text-decoration: none;
-    color: var(--coral);
+    color: var(--coral-ink);
     font-weight: 500;
   }
   .used-list a:hover { text-decoration: underline; }
   .chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-2);
   }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    text-decoration: none;
-    color: var(--ink);
-    background: var(--cream);
-    border: 2px solid var(--paper-line);
-    border-radius: 999px;
-    padding: 5px 12px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    transition: transform 0.15s ease;
-  }
-  .chip:hover { transform: translateY(-1px); }
   .chip-action {
     font-family: var(--font-data);
-    font-size: 0.72rem;
+    font-size: var(--text-2xs);
     color: var(--ink-soft);
     background: var(--paper-line);
-    border-radius: 999px;
-    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    padding: 2px var(--space-2);
   }
 </style>

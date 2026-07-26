@@ -1,52 +1,47 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
 import StageCard from '../../components/StageCard.astro';
+import FilterBar from '../../components/FilterBar.astro';
 import { getCollection } from 'astro:content';
 import { base } from '../../lib/paths';
 import { phaseCount } from '../../lib/stages';
+import { stageGroups } from '../../lib/order';
+import Icon from '../../components/Icon.astro';
 
 const all = await getCollection('stages');
 
-// "5-1" のように区切られた番号も並べられるよう、数字ごとに比較する
-function compareNo(a: number | string | undefined, b: number | string | undefined) {
-  const pa = String(a ?? '').split('-').map(Number);
-  const pb = String(b ?? '').split('-').map(Number);
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    const x = pa[i] ?? 0;
-    const y = pb[i] ?? 0;
-    if (x !== y) return x - y;
-  }
-  return 0;
-}
-
-// エピソード（1〜6、5-1 のようなエリア分割を含む）でグループ化
-const episodeKeys = [...new Set(all.map((s) => s.data.episode))]
-  .filter((ep) => ep !== 'sub' && ep !== 'multi')
-  .sort(compareNo);
-const episodes = episodeKeys.map((ep) => ({
-  ep,
-  stages: all
-    .filter((s) => s.data.episode === ep)
-    .sort((a, b) => compareNo(a.data.stage, b.data.stage)),
-}));
-
-// サブストーリーとマルチプレイ専用は最後にまとめる
-const subStories = all
-  .filter((s) => s.data.episode === 'sub')
-  .sort((a, b) => compareNo(a.data.stage, b.data.stage));
+// エピソード（1〜6、5-1 のようなエリア分割を含む）＋サブストーリーのグループ。
+// 並び順の定義は src/lib/order.ts（詳細ページの前後ナビと共有）
+const groups = await stageGroups();
+const total = groups.reduce((n, g) => n + g.items.length, 0);
 // マルチプレイ専用ステージは /stages/multi/ に分けている
 const multiCount = all.filter((s) => s.data.episode === 'multi').length;
 ---
 <BaseLayout title="ステージ攻略" description="リップルアイランドのステージ別攻略情報">
-  <p class="eyebrow">Stages</p>
-  <h1>ステージ攻略</h1>
-  <p class="lead">エピソードごとのステージ攻略情報です。出てくる素材・レシピと攻略のポイントをまとめています。</p>
+  <PageHeader eyebrow="Stages" title="ステージ攻略" icon="🏝️" accent="sea">
+    <p class="lead">エピソードごとのステージ攻略情報です。出てくる素材・レシピと攻略のポイントをまとめています。</p>
+  </PageHeader>
 
-  {episodes.map(({ ep, stages }) => (
-    <>
-      <h2 class="group-title">📖 エピソード{ep}</h2>
+  <FilterBar
+    placeholder="ステージ名・番号で探す（例: ゲロゲール / 5-2）"
+    total={total}
+    facets={[
+      { key: 'continuous', label: '🔁 連続ステージ', srLabel: '連続ステージ' },
+      { key: 'single', label: '単発ステージ' },
+    ]}
+    facetLabel="ステージの種類で絞り込む"
+  />
+
+  {groups.map((g) => (
+    <section class="group" data-filter-group>
+      <h2 class="group-title">
+        {/* .group-title は flex（gap 12px）。アイコンと文字は1要素にまとめる */}
+        <span><Icon icon={g.icon} /> {g.label}</span>
+        <span class="group-count" data-filter-count>{g.items.length}</span>
+      </h2>
       <div class="grid">
-        {stages.map((s, idx) => (
+        {g.items.map((s, idx) => (
           <StageCard
             slug={s.slug}
             name={s.data.name}
@@ -59,32 +54,12 @@ const multiCount = all.filter((s) => s.data.episode === 'multi').length;
           />
         ))}
       </div>
-    </>
+    </section>
   ))}
-
-  {subStories.length > 0 && (
-    <>
-      <h2 class="group-title">📎 サブストーリー</h2>
-      <div class="grid">
-        {subStories.map((s, idx) => (
-          <StageCard
-            slug={s.slug}
-            name={s.data.name}
-            icon={s.data.icon}
-            episode={s.data.episode}
-            stage={s.data.stage}
-            difficulty={s.data.difficulty}
-            phaseCount={phaseCount(s)}
-            index={idx}
-          />
-        ))}
-      </div>
-    </>
-  )}
 
   {multiCount > 0 && (
     <a class="cross-link" href={`${base}/stages/multi/`}>
-      <span class="cross-icon">👥</span>
+      <span class="cross-icon" aria-hidden="true">👥</span>
       <span class="cross-text">
         <strong>マルチプレイ専用ステージ（{multiCount}）</strong>
         <span>2日間ぶっ通しの連続ミッションは別ページにまとめています。</span>
@@ -95,28 +70,18 @@ const multiCount = all.filter((s) => s.data.episode === 'multi').length;
 </BaseLayout>
 
 <style>
-  .lead {
-    color: var(--ink-soft);
-    margin-bottom: 30px;
-  }
-  .group-title {
-    font-size: 1.1rem;
-    margin: 30px 0 14px;
-    padding-bottom: 8px;
-    border-bottom: 3px dashed var(--paper-line);
-  }
   /* 別ページへの導線（マルチプレイ専用） */
   .cross-link {
     display: flex;
     align-items: center;
-    gap: 14px;
-    margin-top: 36px;
-    padding: 16px 20px;
+    gap: var(--space-4);
+    margin-top: var(--space-10);
+    padding: var(--space-4) var(--space-5);
     text-decoration: none;
     color: var(--ink);
     background: var(--white);
     border: 2px dashed var(--paper-line);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     transition: transform 0.15s ease, background 0.15s ease;
   }
   .cross-link:hover {
@@ -134,10 +99,10 @@ const multiCount = all.filter((s) => s.data.episode === 'multi').length;
   }
   .cross-text strong {
     font-family: var(--font-display);
-    font-size: 1rem;
+    font-size: var(--text-base);
   }
   .cross-text span {
-    font-size: 0.84rem;
+    font-size: var(--text-sm);
     color: var(--ink-soft);
   }
   .cross-arrow {
@@ -147,6 +112,6 @@ const multiCount = all.filter((s) => s.data.episode === 'multi').length;
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 16px;
+    gap: var(--space-4);
   }
 </style>

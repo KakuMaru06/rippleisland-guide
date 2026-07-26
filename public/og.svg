@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="リップルアイランド 攻略ノート">
+  <!--
+    SNS カード用の共通 OG 画像（1200×630）。サイトの看板と同じ配色。
+    X・Discord は SVG を og:image として扱わないので、PNG に書き出して
+    public/og.png に置くと BaseLayout が自動でそちらを使う。
+    色は global.css の :root と同じ値（--cream / --wood / --butter / --coral …）。
+  -->
+  <defs>
+    <linearGradient id="board" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6b4a34"/>
+      <stop offset="1" stop-color="#573a28"/>
+    </linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#ead9b8"/>
+    </pattern>
+  </defs>
+
+  <!-- 地：まな板の上の紙 -->
+  <rect width="1200" height="630" fill="#fff7e8"/>
+  <rect width="1200" height="630" fill="url(#dots)"/>
+
+  <!-- 看板 -->
+  <rect x="0" y="0" width="1200" height="132" fill="url(#board)"/>
+  <rect x="0" y="132" width="1200" height="10" fill="#3f2a1c"/>
+  <g opacity="0.6">
+    <rect x="150" y="16" width="900" height="8" rx="4" fill="#cbb27a" mask="url(#none)"/>
+  </g>
+  <text x="72" y="86" font-family="'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif" font-size="46" font-weight="800" fill="#f3e6d3">🏝️ リップルアイランド 攻略ノート</text>
+
+  <!-- 見出し -->
+  <text x="72" y="300" font-family="'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif" font-size="82" font-weight="800" fill="#3b2a20">カイルとキャルの</text>
+  <text x="72" y="396" font-family="'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif" font-size="82" font-weight="800" fill="#3b2a20">レストラン</text>
+
+  <!-- リード -->
+  <text x="72" y="462" font-family="'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic', sans-serif" font-size="34" fill="#7a6650">食材・加工素材・置物・レシピ・ステージを相互に引ける攻略ノート</text>
+
+  <!-- 図鑑タグ -->
+  <g font-family="'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', sans-serif" font-size="27" font-weight="700">
+    <rect x="72" y="512" width="176" height="56" rx="28" fill="#e2f3e3"/>
+    <text x="160" y="549" fill="#317443" text-anchor="middle">🍅 食材図鑑</text>
+
+    <rect x="264" y="512" width="196" height="56" rx="28" fill="#e9f0e0"/>
+    <text x="362" y="549" fill="#4a6a3a" text-anchor="middle">🥣 加工素材</text>
+
+    <rect x="476" y="512" width="176" height="56" rx="28" fill="#f1e4cf"/>
+    <text x="564" y="549" fill="#855834" text-anchor="middle">🍳 置物図鑑</text>
+
+    <rect x="668" y="512" width="176" height="56" rx="28" fill="#ffe3da"/>
+    <text x="756" y="549" fill="#a64630" text-anchor="middle">📖 レシピ帳</text>
+
+    <rect x="860" y="512" width="208" height="56" rx="28" fill="#dcf0f5"/>
+    <text x="964" y="549" fill="#1e6e8c" text-anchor="middle">🏝️ ステージ攻略</text>
+  </g>
+
+  <!-- 右上の余白に大きめのアイコン -->
+  <text x="1128" y="330" font-size="150" text-anchor="middle">🍔</text>
+  <text x="1128" y="470" font-size="96" text-anchor="middle">🐟</text>
+</svg>

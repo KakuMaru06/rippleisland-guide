@@ -1,0 +1,41 @@
+---
+/**
+ * 絵文字アイコン。
+ *
+ * 絵文字は名前のすぐ隣に置くことが多く、そのままだと読み上げが
+ * 「レタス（leafy green）レタス」のように二重になる。図版として扱い、読み上げからは外す。
+ *
+ * 使い分け:
+ *   - 名前と並べる（`<Icon icon={x.icon} /> {x.name}`）→ 既定。見た目は素の絵文字と同じ
+ *   - 縦に並ぶリスト・表の中 → `fixed` を付ける。絵文字のグリフ幅はプラットフォームで
+ *     揺れるので、固定幅の箱に入れないと名前の行頭が揃わない
+ *   - 大きく出す（カード・詳細ページの主役アイコン）→ 専用クラスを持つ既存の span のまま
+ *     `aria-hidden="true"` を付ける。親の scoped style は子コンポーネントに効かないため
+ */
+interface Props {
+  icon: string;
+  /** font-size。省略時は親から継承 */
+  size?: string;
+  /** 1.4em の固定幅の箱に入れて中央寄せする */
+  fixed?: boolean;
+}
+const { icon, size, fixed = false } = Astro.props;
+---
+<span
+  class:list={['icon', { fixed }]}
+  aria-hidden="true"
+  style={size ? `--icon-size: ${size}` : undefined}
+>{icon}</span>
+
+<style>
+  .icon {
+    font-size: var(--icon-size, inherit);
+  }
+  .icon.fixed {
+    display: inline-block;
+    width: 1.4em;
+    text-align: center;
+    /* flex の中で使われても潰れない */
+    flex: none;
+  }
+</style>

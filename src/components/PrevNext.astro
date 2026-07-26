@@ -1,0 +1,124 @@
+---
+import Icon from './Icon.astro';
+
+/**
+ * 詳細ページの下に置く前後ナビ。
+ * 並びは `src/lib/order.ts` が返す一覧と同じ順（＝画面で見たとおりの隣）。
+ * 端（先頭の「前へ」・末尾の「次へ」）は枠ごと出さず、位置だけ保つ。
+ */
+interface Item {
+  href: string;
+  name: string;
+  icon: string;
+}
+interface Props {
+  prev?: Item;
+  next?: Item;
+  /** 真ん中に置く一覧へのリンク */
+  indexHref: string;
+  indexLabel: string;
+}
+const { prev, next, indexHref, indexLabel } = Astro.props;
+---
+<nav class="prev-next" aria-label="同じ図鑑の前後">
+  {prev ? (
+    <a class="side prev" href={prev.href}>
+      <span class="dir"><span class="arrow" aria-hidden="true">←</span> 前へ</span>
+      <span class="name"><Icon icon={prev.icon} /> {prev.name}</span>
+    </a>
+  ) : (
+    <span class="side empty" aria-hidden="true"></span>
+  )}
+
+  <a class="index" href={indexHref}>{indexLabel}</a>
+
+  {next ? (
+    <a class="side next" href={next.href}>
+      <span class="dir">次へ <span class="arrow" aria-hidden="true">→</span></span>
+      <span class="name"><Icon icon={next.icon} /> {next.name}</span>
+    </a>
+  ) : (
+    <span class="side empty" aria-hidden="true"></span>
+  )}
+</nav>
+
+<style>
+  .prev-next {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: stretch;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--white);
+    border: 2px solid var(--paper-line);
+    border-radius: var(--radius-lg);
+    padding: var(--space-3) var(--space-4);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  a.side {
+    box-shadow: 0 3px 0 var(--shadow);
+  }
+  a.side:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 var(--shadow);
+  }
+  /* 端では枠を出さない。grid の位置は保つので一覧リンクが真ん中からずれない */
+  .empty {
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .next {
+    text-align: right;
+  }
+  .dir {
+    font-family: var(--font-data);
+    font-size: var(--text-2xs);
+    color: var(--ink-soft);
+  }
+  .name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--text-sm);
+    /* 長い名前で2段に伸びないよう1行に収める */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .index {
+    display: grid;
+    place-items: center;
+    text-decoration: none;
+    font-family: var(--font-data);
+    font-size: var(--text-xs);
+    color: var(--ink-soft);
+    padding: 0 var(--space-2);
+  }
+  .index:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 700px) {
+    /* 狭い画面では一覧リンクを下の行へ落とし、前後を左右に並べたままにする */
+    .prev-next {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2);
+    }
+    .index {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      padding: var(--space-2) 0 0;
+    }
+    .side {
+      padding: var(--space-2) var(--space-3);
+    }
+  }
+</style>

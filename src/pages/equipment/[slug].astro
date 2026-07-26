@@ -3,6 +3,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, getEntries } from 'astro:content';
 import { base } from '../../lib/paths';
 import { resolveMaterials } from '../../lib/materials';
+import Icon from '../../components/Icon.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import PrevNext from '../../components/PrevNext.astro';
+import { orderedEquipment, siblings } from '../../lib/order';
 
 export async function getStaticPaths() {
   const equipment = await getCollection('equipment');
@@ -38,12 +42,15 @@ const makes = await Promise.all(
       ),
     }))
 );
+
+// 一覧と同じ並びでの前後（src/lib/order.ts が唯一の定義。フラットな配列なので flatten は不要）
+const { prev, next } = siblings(await orderedEquipment(), entry.slug);
 ---
 <BaseLayout title={name} description={`${name}の使い方と対応素材・レシピ`}>
-  <a class="back" href={`${base}/equipment/`}>← 置物図鑑に戻る</a>
+  <Breadcrumb items={[{ label: '置物図鑑', href: `${base}/equipment/` }, { label: name }]} />
 
   <div class="detail-head">
-    <span class="detail-icon">{icon}</span>
+    <span class="detail-icon" aria-hidden="true">{icon}</span>
     <div>
       <h1>{name}</h1>
       {action && (
@@ -76,7 +83,7 @@ const makes = await Promise.all(
       <div class="chips">
         {materials.map((m) => (
           <a class="chip" href={`${base}/ingredients/${m.slug}/`}>
-            {m.data.icon} {m.data.name}
+            <Icon icon={m.data.icon} /> {m.data.name}
           </a>
         ))}
       </div>
@@ -93,14 +100,14 @@ const makes = await Promise.all(
               {sources.map((s, i) => (
                 <>
                   {i > 0 && <span class="plus">＋</span>}
-                  <a class="chip" href={s.href}>{s.icon} {s.name}</a>
+                  <a class="chip" href={s.href}><Icon icon={s.icon} /> {s.name}</a>
                 </>
               ))}
             </span>
             <span class="arrow" aria-hidden="true">→</span>
             {m.data.steps > 1 && <span class="steps">{m.data.steps}回</span>}
             <a class="chip made" href={`${base}/intermediates/${m.slug}/`}>
-              {m.data.icon} {m.data.name}
+              <Icon icon={m.data.icon} /> {m.data.name}
             </a>
           </li>
         ))}
@@ -121,92 +128,55 @@ const makes = await Promise.all(
       <div class="chips">
         {usedIn.map((r) => (
           <a class="chip" href={`${base}/recipes/${r.slug}/`}>
-            {r.data.icon} {r.data.name}
+            <Icon icon={r.data.icon} /> {r.data.name}
           </a>
         ))}
       </div>
     </section>
   )}
+
+  <PrevNext
+    prev={prev && { href: `${base}/equipment/${prev.slug}/`, name: prev.data.name, icon: prev.data.icon }}
+    next={next && { href: `${base}/equipment/${next.slug}/`, name: next.data.name, icon: next.data.icon }}
+    indexHref={`${base}/equipment/`}
+    indexLabel="置物図鑑の一覧へ"
+  />
 </BaseLayout>
 
 <style>
-  .back {
-    display: inline-block;
-    margin-bottom: 20px;
-    font-family: var(--font-data);
-    font-size: 0.82rem;
-    color: var(--ink-soft);
-    text-decoration: none;
-  }
-  .back:hover { text-decoration: underline; }
-  .detail-head {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 24px;
-  }
   .detail-icon {
-    font-size: 3rem;
+    font-size: var(--display-lg);
   }
   .tags {
     display: flex;
-    gap: 8px;
-    margin-top: 6px;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
   }
   .action-tag {
     font-family: var(--font-data);
-    font-size: 0.78rem;
+    font-size: var(--text-xs);
     color: var(--ink-soft);
     background: var(--paper-line);
-    padding: 3px 10px;
-    border-radius: 999px;
-  }
-  .box {
-    background: var(--white);
-    border: 2px solid var(--paper-line);
-    border-radius: 14px;
-    padding: 18px 20px;
-    margin-bottom: 16px;
-  }
-  .box h2 {
-    font-size: 0.95rem;
-    margin-bottom: 10px;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
   }
   .empty {
     color: var(--ink-soft);
-    font-size: 0.88rem;
+    font-size: var(--text-sm);
   }
   .example-list {
     margin: 0;
     padding-left: 1.2em;
-    font-size: 0.9rem;
+    font-size: var(--text-md);
     color: var(--ink-soft);
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-1);
   }
   .chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-  }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    text-decoration: none;
-    color: var(--ink);
-    background: var(--cream);
-    border: 2px solid var(--paper-line);
-    border-radius: 999px;
-    padding: 5px 12px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    transition: transform 0.15s ease, background 0.15s ease;
-  }
-  .chip:hover {
-    transform: translateY(-1px);
-    background: var(--white);
+    gap: var(--space-2);
   }
   /* 元素材 → 加工素材 の一覧 */
   .make-list {
@@ -215,23 +185,23 @@ const makes = await Promise.all(
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--space-3);
   }
   .make-list li {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--space-2);
   }
   .make-list .from {
     display: inline-flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--space-2);
   }
   .make-list .plus {
     font-family: var(--font-data);
-    font-size: 0.78rem;
+    font-size: var(--text-xs);
     color: var(--ink-soft);
   }
   .make-list .arrow {
@@ -240,11 +210,11 @@ const makes = await Promise.all(
   }
   .make-list .steps {
     font-family: var(--font-data);
-    font-size: 0.72rem;
-    color: #6b4a00;
+    font-size: var(--text-2xs);
+    color: var(--butter-deep);
     background: var(--butter-soft);
-    border-radius: 999px;
-    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    padding: 2px var(--space-2);
   }
   .make-list .chip.made {
     background: var(--butter-soft);

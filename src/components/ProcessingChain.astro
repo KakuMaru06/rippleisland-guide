@@ -1,5 +1,6 @@
 ---
 import type { ChainStep } from '../lib/chain';
+import Icon from './Icon.astro';
 
 // 下ごしらえの流れ。依存の深い工程から順に並んだ ChainStep を、
 // 「材料 → 器具 → できるもの」の1行ずつで表示する。
@@ -12,7 +13,7 @@ const { steps, title = '下ごしらえの流れ' } = Astro.props;
 ---
 {steps.length > 0 && (
   <section class="box">
-    <h2>🧑‍🍳 {title}（{steps.length}工程）</h2>
+    <h2><span aria-hidden="true">🧑‍🍳</span> {title}（{steps.length}工程）</h2>
     <p class="note">元になる素材から順に並べています。数字の順に作っていけば材料がそろいます。</p>
     <ol class="chain-list">
       {steps.map((step) => (
@@ -24,7 +25,7 @@ const { steps, title = '下ごしらえの流れ' } = Astro.props;
                 <>
                   {i > 0 && <span class="plus">＋</span>}
                   <a class="chip" href={s.href}>
-                    {s.icon} {s.name}
+                    <Icon icon={s.icon} /> {s.name}
                     {s.amount && <span class="amount">{s.amount}</span>}
                   </a>
                 </>
@@ -32,16 +33,16 @@ const { steps, title = '下ごしらえの流れ' } = Astro.props;
             </span>
             <span class="arrow" aria-hidden="true">→</span>
             {step.equipment.map((eq) => (
-              <a class="chip tool" href={eq.href}>{eq.icon} {eq.name}</a>
+              <a class="chip tool" href={eq.href}><Icon icon={eq.icon} /> {eq.name}</a>
             ))}
             {step.action && <span class="chip tool">{step.action}</span>}
             {step.combineOnly && step.equipment.length === 0 && (
-              <span class="chip tool">🥄 組み合わせ</span>
+              <span class="chip tool"><span aria-hidden="true">🥄</span> 組み合わせ</span>
             )}
             {step.steps > 1 && <span class="times">{step.steps}回</span>}
             <span class="arrow" aria-hidden="true">→</span>
             <a class={`chip made ${step.kind}`} href={step.href}>
-              {step.icon} {step.name}
+              <Icon icon={step.icon} /> {step.name}
             </a>
           </span>
         </li>
@@ -54,18 +55,14 @@ const { steps, title = '下ごしらえの流れ' } = Astro.props;
   /* レシピ詳細（白い伝票の中）でも埋もれないよう、少し色を敷く */
   .box {
     background: var(--cream);
-    border: 2px solid var(--paper-line);
-    border-radius: 14px;
-    padding: 18px 20px;
-    margin: 24px 0 16px;
+    margin: var(--space-6) 0 var(--space-4);
   }
   .box h2 {
-    font-size: 0.95rem;
-    margin: 0 0 6px;
+    margin: 0 0 var(--space-2);
   }
   .note {
-    margin: 0 0 14px;
-    font-size: 0.8rem;
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-xs);
     color: var(--ink-soft);
   }
   .chain-list {
@@ -75,24 +72,24 @@ const { steps, title = '下ごしらえの流れ' } = Astro.props;
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--space-3);
   }
   .chain-list li {
     counter-increment: step;
     display: flex;
     align-items: flex-start;
-    gap: 10px;
+    gap: var(--space-3);
   }
   .step-no {
     flex: none;
     width: 22px;
     height: 22px;
-    margin-top: 3px;
+    margin-top: var(--space-1);
     border-radius: 50%;
     background: var(--paper-line);
     color: var(--ink-soft);
     font-family: var(--font-data);
-    font-size: 0.72rem;
+    font-size: var(--text-2xs);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -104,18 +101,18 @@ const { steps, title = '下ごしらえの流れ' } = Astro.props;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--space-2);
   }
   .from {
     display: inline-flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--space-2);
   }
   .plus,
   .arrow {
     font-family: var(--font-data);
-    font-size: 0.78rem;
+    font-size: var(--text-xs);
     color: var(--ink-soft);
   }
   .arrow {
@@ -123,33 +120,19 @@ const { steps, title = '下ごしらえの流れ' } = Astro.props;
   }
   .times {
     font-family: var(--font-data);
-    font-size: 0.72rem;
-    color: #6b4a00;
+    font-size: var(--text-2xs);
+    color: var(--butter-deep);
     background: var(--butter-soft);
-    border-radius: 999px;
-    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    padding: 2px var(--space-2);
   }
   .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    text-decoration: none;
-    color: var(--ink);
-    background: var(--cream);
-    border: 2px solid var(--paper-line);
-    border-radius: 999px;
-    padding: 4px 11px;
-    font-size: 0.82rem;
-    font-weight: 500;
-    transition: transform 0.15s ease, background 0.15s ease;
-  }
-  a.chip:hover {
-    transform: translateY(-1px);
-    background: var(--white);
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-xs);
   }
   .chip .amount {
     font-family: var(--font-data);
-    font-size: 0.68rem;
+    font-size: var(--text-2xs);
     color: var(--ink-soft);
   }
   .chip.tool {

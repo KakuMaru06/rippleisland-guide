@@ -9,15 +9,38 @@ interface Props {
   difficulty: number;
   ingredientCount: number;
   index?: number;
+  /** 検索用に足したいことば（カテゴリ名など） */
+  filterExtra?: string;
 }
-const { slug, name, icon, description, difficulty, ingredientCount, index = 0 } = Astro.props;
-const stars = '★'.repeat(difficulty) + '☆'.repeat(3 - difficulty);
+const {
+  slug,
+  name,
+  icon,
+  description,
+  difficulty,
+  ingredientCount,
+  index = 0,
+  filterExtra,
+} = Astro.props;
+// レシピは3段階。ステージの★5段階と混同されないよう●で表す（global.css の .level）
+const level = '●'.repeat(difficulty) + '○'.repeat(3 - difficulty);
+// FilterBar の検索対象。説明文も含めるので材料名の一部でも当たることがある
+const filterText = [name, filterExtra, description, slug].filter(Boolean).join(' ');
 ---
-<a class="ticket stagger-item" style={`--i: ${Math.min(index, 12)}`} href={`${base}/recipes/${slug}/`}>
+<a
+  class="ticket stagger-item"
+  style={`--i: ${Math.min(index, 12)}`}
+  href={`${base}/recipes/${slug}/`}
+  data-filter-item
+  data-filter-text={filterText}
+  data-facet={String(difficulty)}
+>
   <span class="ticket-clip" aria-hidden="true"></span>
   <div class="ticket-head">
-    <span class="ticket-icon">{icon}</span>
-    <span class="stars">{stars}</span>
+    <span class="ticket-icon" aria-hidden="true">{icon}</span>
+    <!-- role="img" が無いと、ただの span への aria-label は
+         「名前を付けられない要素」への指定になり、読み上げは ●○○ の記号読みに落ちる -->
+    <span class="level" role="img" aria-label={`難易度 ${difficulty} / 3`}>{level}</span>
   </div>
   <h3 class="ticket-name">{name}</h3>
   {description && <p class="ticket-desc">{description}</p>}
@@ -32,8 +55,8 @@ const stars = '★'.repeat(difficulty) + '☆'.repeat(3 - difficulty);
     color: var(--ink);
     background: var(--white);
     border: 2px dashed var(--paper-line);
-    border-radius: 4px;
-    padding: 22px 18px 16px;
+    border-radius: var(--radius-xs);
+    padding: var(--space-6) var(--space-5) var(--space-4);
     box-shadow: 3px 4px 0 var(--shadow);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
@@ -48,7 +71,7 @@ const stars = '★'.repeat(difficulty) + '☆'.repeat(3 - difficulty);
     width: 22px;
     height: 16px;
     background: var(--sea);
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
   }
   .ticket-head {
     display: flex;
@@ -59,18 +82,18 @@ const stars = '★'.repeat(difficulty) + '☆'.repeat(3 - difficulty);
     font-size: 1.7rem;
   }
   .ticket-name {
-    margin: 8px 0 4px;
-    font-size: 1.05rem;
+    margin: var(--space-2) 0 var(--space-1);
+    font-size: var(--text-base);
   }
   .ticket-desc {
-    font-size: 0.85rem;
+    font-size: var(--text-sm);
     color: var(--ink-soft);
-    margin: 0 0 8px;
+    margin: 0 0 var(--space-2);
   }
   .ticket-meta {
     font-family: var(--font-data);
-    font-size: 0.75rem;
-    color: var(--coral);
+    font-size: var(--text-xs);
+    color: var(--coral-ink);
     margin: 0;
   }
 </style>

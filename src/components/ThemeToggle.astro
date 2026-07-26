@@ -1,0 +1,118 @@
+---
+/**
+ * 昼夜の切り替え。「OSの設定に合わせる → ライト → ダーク」を巡回する3状態。
+ *
+ * - 状態は `<html data-theme>` と localStorage('theme') に持つ。
+ *   OS追従のときは属性ごと外す（= global.css の `color-scheme: light dark` に戻る）
+ * - **表示中のアイコンと読み上げ文は CSS で出し分ける。** JS でボタンを書き換えると、
+ *   保存した設定で開いたときに一瞬ちがうアイコンが見える。
+ *   `data-theme` は BaseLayout の head 内スクリプトが描画前に立てるので、CSS だけで正しく出る
+ * - 2状態にしないのは、一度触ると「OSに合わせる」に戻せなくなるため
+ */
+---
+<button class="theme-toggle" type="button" data-theme-toggle>
+  <span class="mode mode-system">
+    <span class="ico" aria-hidden="true">🌗</span>
+    <span class="sr">表示テーマ: OSの設定に合わせる</span>
+  </span>
+  <span class="mode mode-light">
+    <span class="ico" aria-hidden="true">☀️</span>
+    <span class="sr">表示テーマ: ライト</span>
+  </span>
+  <span class="mode mode-dark">
+    <span class="ico" aria-hidden="true">🌙</span>
+    <span class="sr">表示テーマ: ダーク</span>
+  </span>
+</button>
+
+<script>
+  const KEY = 'theme';
+  const ORDER = ['system', 'light', 'dark'] as const;
+  const root = document.documentElement;
+
+  const read = () => {
+    try {
+      return localStorage.getItem(KEY) ?? 'system';
+    } catch {
+      // プライベートモード等で localStorage が触れない環境。切り替えは効くが保存されない
+      return root.dataset.theme ?? 'system';
+    }
+  };
+
+  for (const btn of document.querySelectorAll('[data-theme-toggle]')) {
+    btn.addEventListener('click', () => {
+      const next = ORDER[(ORDER.indexOf(read() as (typeof ORDER)[number]) + 1) % ORDER.length];
+      if (next === 'system') {
+        delete root.dataset.theme;
+      } else {
+        root.dataset.theme = next;
+      }
+      try {
+        next === 'system' ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, next);
+      } catch {
+        /* 保存できなくても、このページの見た目は切り替わる */
+      }
+    });
+  }
+</script>
+
+<style>
+  .theme-toggle {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--wood-text);
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .theme-toggle:hover {
+    background: rgba(255, 255, 255, 0.14);
+    transform: translateY(-1px);
+  }
+  /* 濃色の看板の上では青のリングが見えないので、リンクと同じくバターに合わせる */
+  .theme-toggle:focus-visible {
+    outline: 3px solid var(--butter);
+    outline-offset: 3px;
+  }
+
+  /* 現在の状態の1つだけを出す。display:none なので読み上げからも消える */
+  .mode {
+    display: none;
+    align-items: center;
+  }
+  .mode-system {
+    display: flex;
+  }
+  :root[data-theme='light'] .mode-system,
+  :root[data-theme='dark'] .mode-system {
+    display: none;
+  }
+  :root[data-theme='light'] .mode-light {
+    display: flex;
+  }
+  :root[data-theme='dark'] .mode-dark {
+    display: flex;
+  }
+
+  .ico {
+    font-size: var(--text-base);
+    line-height: 1;
+  }
+  /* ボタンの名前（読み上げ）だけを担う文字。見た目には出さない */
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

@@ -1,29 +1,28 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHeader from '../../../components/PageHeader.astro';
 import StageCard from '../../../components/StageCard.astro';
-import { getCollection } from 'astro:content';
+import FilterBar from '../../../components/FilterBar.astro';
 import { base } from '../../../lib/paths';
 import { stageHref, phaseCount } from '../../../lib/stages';
+import { orderedMultiStages } from '../../../lib/order';
 
 // マルチプレイ専用ステージ（episode: multi）だけを扱うページ。
 // 通常のエピソード攻略は /stages/ 側にある。
-const all = await getCollection('stages');
-const multiStages = all
-  .filter((s) => s.data.episode === 'multi')
-  .sort((a, b) => a.data.name.localeCompare(b.data.name, 'ja'));
-
+// 並び順の定義は src/lib/order.ts（詳細ページの前後ナビと共有）
+const multiStages = await orderedMultiStages();
 
 ---
 <BaseLayout title="マルチプレイ攻略" description="リップルアイランドのマルチプレイ専用ステージ攻略">
-  <p class="eyebrow">Multiplayer</p>
-  <h1>マルチプレイ攻略</h1>
-  <p class="lead">
-    マルチプレイ専用の連続ミッションをまとめています。1つのミッションが複数フェーズ続けて進み、
-    フェーズが進むごとに素材とレシピが増えていくのが特徴です。
-  </p>
+  <PageHeader eyebrow="Multiplayer" title="マルチプレイ攻略" icon="🤝" accent="butter">
+    <p class="lead">
+      マルチプレイ専用の連続ミッションをまとめています。1つのミッションが複数フェーズ続けて進み、
+      フェーズが進むごとに素材とレシピが増えていくのが特徴です。
+    </p>
+  </PageHeader>
 
   <div class="how-it-works">
-    <p class="how-title">👥 連続ミッションの進み方</p>
+    <p class="how-title"><span aria-hidden="true">👥</span> 連続ミッションの進み方</p>
     <p>
       「1日目 朝 → 昼 → 晩 → 2日目…」のようにフェーズが途切れず続きます。
       後半のフェーズで急に増えるレシピは前のフェーズの下ごしらえを流用できることが多いので、
@@ -34,6 +33,10 @@ const multiStages = all
   {multiStages.length === 0 ? (
     <p class="empty">まだマルチプレイ専用ステージは登録されていません。</p>
   ) : (
+    <FilterBar placeholder="ミッション名で探す" total={multiStages.length} unit="ミッション" />
+  )}
+
+  {multiStages.length > 0 && (
     <div class="grid">
       {multiStages.map((s, idx) => (
         <StageCard
@@ -52,7 +55,7 @@ const multiStages = all
   )}
 
   <a class="cross-link" href={`${base}/stages/`}>
-    <span class="cross-icon">📖</span>
+    <span class="cross-icon" aria-hidden="true">📖</span>
     <span class="cross-text">
       <strong>ストーリーのステージ攻略</strong>
       <span>エピソード別・サブストーリーの攻略はこちら。</span>
@@ -62,21 +65,17 @@ const multiStages = all
 </BaseLayout>
 
 <style>
-  .lead {
-    color: var(--ink-soft);
-    margin-bottom: 20px;
-  }
   .how-it-works {
     background: var(--white);
     border: 2px dashed var(--paper-line);
-    border-radius: 14px;
-    padding: 16px 18px;
-    margin-bottom: 30px;
+    border-radius: var(--radius-lg);
+    padding: var(--space-4) var(--space-5);
+    margin-bottom: var(--space-7);
   }
   .how-title {
     font-family: var(--font-display);
     font-weight: 700;
-    margin: 0 0 8px;
+    margin: 0 0 var(--space-2);
   }
   .how-it-works p:not(.how-title) {
     color: var(--ink-soft);
@@ -86,25 +85,25 @@ const multiStages = all
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 16px;
+    gap: var(--space-4);
   }
   .empty {
     color: var(--ink-soft);
-    font-size: 0.88rem;
+    font-size: var(--text-sm);
   }
 
   /* 通常ステージ攻略への導線 */
   .cross-link {
     display: flex;
     align-items: center;
-    gap: 14px;
-    margin-top: 36px;
-    padding: 16px 20px;
+    gap: var(--space-4);
+    margin-top: var(--space-10);
+    padding: var(--space-4) var(--space-5);
     text-decoration: none;
     color: var(--ink);
     background: var(--white);
     border: 2px dashed var(--paper-line);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     transition: transform 0.15s ease, background 0.15s ease;
   }
   .cross-link:hover {
@@ -122,10 +121,10 @@ const multiStages = all
   }
   .cross-text strong {
     font-family: var(--font-display);
-    font-size: 1rem;
+    font-size: var(--text-base);
   }
   .cross-text span {
-    font-size: 0.84rem;
+    font-size: var(--text-sm);
     color: var(--ink-soft);
   }
   .cross-arrow {

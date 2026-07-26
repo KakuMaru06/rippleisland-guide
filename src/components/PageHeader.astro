@@ -1,0 +1,82 @@
+---
+/**
+ * 一覧ページの見出し帯。
+ * sticky な看板（濃色）が画面で一番強いままだと本文の主従が逆転するので、
+ * ページ側にもう一段強い見出しを置いて主役を戻すための共通パターン。
+ * リード文は slot で受ける（<p class="lead"> を入れる）。
+ */
+interface Props {
+  /** 上に小さく乗る英字ラベル */
+  eyebrow: string;
+  title: string;
+  icon?: string;
+  /** 左端のアクセント。コレクションごとに色を変えて現在地を示す */
+  accent?: 'coral' | 'leaf' | 'sea' | 'butter' | 'pantry' | 'herb';
+}
+const { eyebrow, title, icon, accent = 'coral' } = Astro.props;
+---
+<header class={`page-head accent-${accent}`}>
+  <p class="eyebrow">{eyebrow}</p>
+  <h1>
+    {icon && <span class="page-head-icon" aria-hidden="true">{icon}</span>}
+    {title}
+  </h1>
+  <slot />
+</header>
+
+<style>
+  .page-head {
+    background: var(--white);
+    border: 2px solid var(--paper-line);
+    border-left: 8px solid var(--accent);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5) var(--space-6);
+    margin-bottom: var(--space-6);
+    box-shadow: 0 4px 0 var(--shadow);
+  }
+  .accent-coral { --accent: var(--coral); }
+  .accent-leaf { --accent: var(--leaf); }
+  .accent-sea { --accent: var(--sea); }
+  .accent-butter { --accent: var(--butter); }
+  .accent-pantry { --accent: var(--pantry); }
+  .accent-herb { --accent: var(--lid-herb); }
+
+  /* <p> の既定マージンで帯が無駄に伸びるので落とす */
+  .page-head .eyebrow {
+    margin: 0;
+  }
+  .page-head h1 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    /* 看板より一段強い見出し。狭い画面では縮める */
+    font-size: clamp(1.5rem, 5vw, 2.1rem);
+    margin: var(--space-1) 0 0;
+  }
+  .page-head-icon {
+    font-size: 0.9em;
+    line-height: 1;
+  }
+  /* リード文は帯の中で締める */
+  .page-head :global(.lead) {
+    margin: var(--space-3) 0 0;
+    max-width: 64ch;
+  }
+
+  /* 狭い画面では看板＋帯＋絞り込みバーで画面が埋まるので、帯の余白を詰める */
+  @media (max-width: 700px) {
+    .page-head {
+      padding: var(--space-4);
+      margin-bottom: var(--space-5);
+    }
+    /* 英字ラベルは真下の h1（同じ意味の日本語）と重複するので、狭い画面では落とす。
+       コレクションの識別は左端のアクセント色が担う */
+    .page-head .eyebrow {
+      display: none;
+    }
+    .page-head :global(.lead) {
+      margin-top: var(--space-2);
+      font-size: var(--text-md);
+    }
+  }
+</style>

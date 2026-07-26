@@ -1,0 +1,72 @@
+---
+import { base } from '../lib/paths';
+
+/**
+ * 詳細ページのパンくず。「← 一覧に戻る」の置き換え。
+ * トップは常に自動で先頭に付くので、呼び出し側は 一覧 → 現在地 だけ渡す。
+ * 最後の要素が現在地（リンクにせず aria-current="page"）。
+ */
+interface Crumb {
+  label: string;
+  /** 省略すると現在地扱い。実質、配列の最後だけ省略する */
+  href?: string;
+}
+interface Props {
+  items: Crumb[];
+}
+const { items } = Astro.props;
+const crumbs: Crumb[] = [{ label: 'トップ', href: `${base}/` }, ...items];
+---
+<nav class="crumbs" aria-label="パンくず">
+  <ol>
+    {crumbs.map((c, i) => (
+      <li>
+        {i > 0 && <span class="sep" aria-hidden="true">›</span>}
+        {c.href ? (
+          <a href={c.href}>{c.label}</a>
+        ) : (
+          <span aria-current="page">{c.label}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .crumbs {
+    margin-bottom: var(--space-5);
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-data);
+    font-size: var(--text-xs);
+    color: var(--ink-soft);
+  }
+  .crumbs li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+  .crumbs a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    /* 44px には満たないが、行内リンクなので上下に触りしろだけ足す */
+    padding: var(--space-1) 0;
+  }
+  .crumbs a:hover {
+    text-decoration: underline;
+  }
+  .crumbs [aria-current='page'] {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .sep {
+    color: var(--paper-line);
+  }
+</style>

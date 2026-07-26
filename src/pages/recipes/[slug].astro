@@ -5,6 +5,10 @@ import { base } from '../../lib/paths';
 import { resolveMaterialList } from '../../lib/materials';
 import { buildChain } from '../../lib/chain';
 import ProcessingChain from '../../components/ProcessingChain.astro';
+import Icon from '../../components/Icon.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import PrevNext from '../../components/PrevNext.astro';
+import { recipeGroups, flatten, siblings } from '../../lib/order';
 
 export async function getStaticPaths() {
   const recipes = await getCollection('recipes');
@@ -17,7 +21,8 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await entry.render();
 const { name, icon, difficulty, ingredients, tips, combineOnly } = entry.data;
-const stars = '★'.repeat(difficulty) + '☆'.repeat(3 - difficulty);
+// レシピは3段階。ステージの★5段階と混同されないよう●で表す（global.css の .level）
+const level = '●'.repeat(difficulty) + '○'.repeat(3 - difficulty);
 
 // 材料の詳細。素材・加工素材・料理のどれでも参照できる
 const resolvedIngredients = await resolveMaterialList(ingredients, `レシピ:${name}`);
@@ -31,17 +36,22 @@ const chain = await buildChain(ingredients, entry.slug);
 const resolvedEquipment = entry.data.equipment
   ? await getEntries(entry.data.equipment)
   : [];
+
+// 一覧と同じ並びでの前後（src/lib/order.ts が唯一の定義）
+const { prev, next } = siblings(flatten(await recipeGroups()), entry.slug);
 ---
 <BaseLayout title={name} description={entry.data.description}>
-  <a class="back" href={`${base}/recipes/`}>← レシピ帳に戻る</a>
+  <Breadcrumb items={[{ label: 'レシピ帳', href: `${base}/recipes/` }, { label: name }]} />
 
   <div class="ticket-detail">
     <span class="clip" aria-hidden="true"></span>
     <div class="ticket-head">
-      <span class="icon">{icon}</span>
+      <span class="detail-icon" aria-hidden="true">{icon}</span>
       <div>
         <h1>{name}</h1>
-        <p class="stars">{stars}</p>
+        {/* 「難易度 1 / 3」は .level-note に文字で出ているので、粒は装飾扱いにして二重読みを避ける。
+            p に aria-label を付けると、逆にその文字の方が読まれなくなる */}
+        <p class="level"><span aria-hidden="true">{level}</span> <span class="level-note">難易度 {difficulty} / 3</span></p>
       </div>
     </div>
     {entry.data.description && <p class="desc">{entry.data.description}</p>}
@@ -52,11 +62,11 @@ const resolvedEquipment = entry.data.equipment
         <li>
           {m.kind === 'ingredient' ? (
             <a class={`role-tag ${m.source}`} href={m.href}>
-              <span class="dot"></span>{m.icon} {m.name}
+              <span class="dot"></span><Icon icon={m.icon} /> {m.name}
             </a>
           ) : (
             <a class={`material-tag ${m.kind}`} href={m.href}>
-              {m.icon} {m.name}<span class="kind">{KIND_LABEL[m.kind]}</span>
+              <Icon icon={m.icon} /> {m.name}<span class="kind">{KIND_LABEL[m.kind]}</span>
             </a>
           )}
           {m.amount && <span class="amount">{m.amount}</span>}
@@ -70,7 +80,7 @@ const resolvedEquipment = entry.data.equipment
         <div class="equipment-chips">
           {resolvedEquipment.map((eq) => (
             <a class="chip" href={`${base}/equipment/${eq.slug}/`}>
-              {eq.data.icon} {eq.data.name}
+              <Icon icon={eq.data.icon} /> {eq.data.name}
             </a>
           ))}
         </div>
@@ -78,7 +88,7 @@ const resolvedEquipment = entry.data.equipment
     )}
 
     {combineOnly && (
-      <p class="combine-note">🥄 器具は使わず、材料を盛り付けて組み合わせるだけで完成します。</p>
+      <p class="combine-note"><span aria-hidden="true">🥄</span> 器具は使わず、材料を盛り付けて組み合わせるだけで完成します。</p>
     )}
 
     <ProcessingChain steps={chain} />
@@ -91,30 +101,27 @@ const resolvedEquipment = entry.data.equipment
 
     {tips && (
       <div class="tips">
-        <h2>💡 攻略メモ</h2>
+        <h2><span aria-hidden="true">💡</span> 攻略メモ</h2>
         <p>{tips}</p>
       </div>
     )}
   </div>
+
+  <PrevNext
+    prev={prev && { href: `${base}/recipes/${prev.slug}/`, name: prev.data.name, icon: prev.data.icon }}
+    next={next && { href: `${base}/recipes/${next.slug}/`, name: next.data.name, icon: next.data.icon }}
+    indexHref={`${base}/recipes/`}
+    indexLabel="レシピ帳の一覧へ"
+  />
 </BaseLayout>
 
 <style>
-  .back {
-    display: inline-block;
-    margin-bottom: 20px;
-    font-family: var(--font-data);
-    font-size: 0.82rem;
-    color: var(--ink-soft);
-    text-decoration: none;
-  }
-  .back:hover { text-decoration: underline; }
-
   .ticket-detail {
     position: relative;
     background: var(--white);
     border: 2px dashed var(--paper-line);
-    border-radius: 6px;
-    padding: 28px 26px 26px;
+    border-radius: var(--radius-sm);
+    padding: var(--space-7) var(--space-6) var(--space-6);
   }
   .clip {
     position: absolute;
@@ -123,27 +130,38 @@ const resolvedEquipment = entry.data.equipment
     width: 26px;
     height: 20px;
     background: var(--sea);
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
   }
   .ticket-head {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: var(--space-4);
   }
-  .icon {
-    font-size: 2.4rem;
+  /* 他の詳細ページ（食材・加工素材・置物・ステージ）と同じ大アイコン */
+  .detail-icon {
+    font-size: var(--display-lg);
   }
   .ticket-head h1 {
-    margin: 0 0 4px;
-    font-size: 1.4rem;
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-xl);
+  }
+  .level {
+    margin: var(--space-1) 0 0;
+  }
+  /* ★5段階のステージと取り違えられないよう、詳細ページでは分母も文字で出す */
+  .level-note {
+    margin-left: var(--space-2);
+    font-size: var(--text-2xs);
+    color: var(--ink-soft);
+    letter-spacing: 0;
   }
   .desc {
     color: var(--ink-soft);
-    margin: 14px 0 0;
+    margin: var(--space-4) 0 0;
   }
   h2 {
-    font-size: 0.95rem;
-    margin: 24px 0 10px;
+    font-size: var(--text-md);
+    margin: var(--space-6) 0 var(--space-3);
   }
   .ingredient-list {
     list-style: none;
@@ -151,88 +169,73 @@ const resolvedEquipment = entry.data.equipment
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-2);
   }
   /* 幅が広いページなので、数量はタグのすぐ隣に置く */
   .ingredient-list li {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-3);
   }
   .amount {
     font-family: var(--font-data);
-    font-size: 0.85rem;
+    font-size: var(--text-sm);
     color: var(--ink-soft);
   }
   /* 加工素材・料理を材料に使うときのタグ（素材の role-tag と対になる見た目） */
   .material-tag {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
     text-decoration: none;
     color: var(--ink);
     background: var(--cream);
     border: 2px solid var(--paper-line);
-    border-radius: 999px;
-    padding: 3px 12px;
-    font-size: 0.85rem;
+    border-radius: var(--radius-pill);
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-sm);
     font-weight: 500;
   }
   .material-tag:hover { background: var(--white); }
   .material-tag .kind {
     font-family: var(--font-data);
-    font-size: 0.68rem;
+    font-size: var(--text-2xs);
     color: var(--ink-soft);
     background: var(--paper-line);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     padding: 1px 7px;
   }
   .combine-note {
-    margin: 12px 0 0;
-    font-size: 0.85rem;
+    margin: var(--space-3) 0 0;
+    font-size: var(--text-sm);
     color: var(--ink-soft);
     background: var(--cream);
-    border-radius: 10px;
-    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
   }
   .equipment-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-2);
   }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    text-decoration: none;
-    color: var(--ink);
-    background: var(--cream);
-    border: 2px solid var(--paper-line);
-    border-radius: 999px;
-    padding: 5px 12px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    transition: transform 0.15s ease;
-  }
-  .chip:hover { transform: translateY(-1px); }
   .content {
-    margin-top: 18px;
-    font-size: 0.9rem;
+    margin-top: var(--space-5);
+    font-size: var(--text-md);
     color: var(--ink-soft);
   }
   .tips {
-    margin-top: 22px;
+    margin-top: var(--space-6);
     background: var(--butter-soft);
-    border-radius: 10px;
-    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    padding: var(--space-4) var(--space-4);
   }
   .tips h2 {
     margin-top: 0;
-    color: #6b4a00;
+    color: var(--butter-deep);
   }
   .tips p {
     margin: 0;
-    font-size: 0.88rem;
-    color: #6b4a00;
+    font-size: var(--text-sm);
+    color: var(--butter-deep);
   }
 </style>

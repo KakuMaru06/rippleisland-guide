@@ -10,10 +10,12 @@ interface Props {
   index?: number;
 }
 const { slug, name, icon, action, actionEn, index = 0 } = Astro.props;
+// FilterBar の検索対象。動作名（切る/焼く…）と英語表記でも引ける
+const filterText = [name, action, actionEn, slug].filter(Boolean).join(' ');
 ---
-<a class="jar stagger-item" style={`--i: ${Math.min(index, 12)}`} href={`${base}/equipment/${slug}/`}>
+<a class="jar stagger-item" style={`--i: ${Math.min(index, 12)}`} href={`${base}/equipment/${slug}/`} data-filter-item data-filter-text={filterText}>
   <span class="jar-lid" aria-hidden="true"></span>
-  <span class="jar-icon">{icon}</span>
+  <span class="jar-icon" aria-hidden="true">{icon}</span>
   <span class="jar-name">{name}</span>
   {action && <span class="action-tag">{action}{actionEn ? ` (${actionEn})` : ''}</span>}
 </a>
@@ -24,12 +26,12 @@ const { slug, name, icon, action, actionEn, index = 0 } = Astro.props;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-1);
     text-decoration: none;
     color: var(--ink);
     background: var(--white);
-    border-radius: 14px 14px 20px 20px;
-    padding: 26px 14px 16px;
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xl) var(--radius-xl);
+    padding: var(--space-6) var(--space-4) var(--space-4);
     box-shadow: 0 6px 0 var(--shadow);
     border: 2px solid var(--paper-line);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -45,26 +47,26 @@ const { slug, name, icon, action, actionEn, index = 0 } = Astro.props;
     transform: translateX(-50%);
     width: 46%;
     height: 12px;
-    background: #b8895a;
-    border-radius: 6px;
+    background: var(--lid);
+    border-radius: var(--radius-sm);
   }
   .jar-icon {
-    font-size: 2.1rem;
+    font-size: var(--display-md);
     line-height: 1;
     margin-bottom: 2px;
   }
   .jar-name {
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 0.98rem;
+    font-size: var(--text-md);
   }
   .action-tag {
-    margin-top: 6px;
+    margin-top: var(--space-2);
     font-family: var(--font-data);
-    font-size: 0.72rem;
+    font-size: var(--text-2xs);
     color: var(--ink-soft);
     background: var(--cream);
-    border-radius: 999px;
-    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    padding: var(--space-1) var(--space-3);
   }
 </style>

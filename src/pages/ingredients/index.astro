@@ -1,51 +1,50 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
 import IngredientCard from '../../components/IngredientCard.astro';
+import FilterBar from '../../components/FilterBar.astro';
+import Icon from '../../components/Icon.astro';
 import { getCollection } from 'astro:content';
+import { ingredientGroups } from '../../lib/order';
 
 const all = await getCollection('ingredients');
-const farm = all.filter((i) => i.data.source === 'farm');
-const treasure = all.filter((i) => i.data.source === 'treasure');
-const pantry = all.filter((i) => i.data.source === 'pantry');
+
+// 入手区分ごとのグループ。並び順の定義は src/lib/order.ts（詳細ページの前後ナビと共有）
+const groups = await ingredientGroups();
+
+// 絞り込みのファセットはカテゴリ（野菜・果物・魚…）。
+// 1件しかないカテゴリはチップにしても検索と変わらないので、2件以上のものだけ出す（多い順）
+const categoryCounts = new Map<string, number>();
+for (const i of all) {
+  categoryCounts.set(i.data.category, (categoryCounts.get(i.data.category) ?? 0) + 1);
+}
+const categories = [...categoryCounts.entries()]
+  .filter(([, n]) => n >= 2)
+  .sort((a, b) => b[1] - a[1])
+  .map(([name]) => name);
 ---
 <BaseLayout title="食材図鑑" description="リップルアイランドの食材一覧">
-  <p class="eyebrow">Ingredients</p>
-  <h1>食材図鑑</h1>
-  <p class="lead">ファームとトレジャー、それぞれの役割が集める食材をまとめています。</p>
+  <PageHeader eyebrow="Ingredients" title="食材図鑑" icon="🍅" accent="leaf">
+    <p class="lead">ファームとトレジャー、それぞれの役割が集める食材をまとめています。</p>
+  </PageHeader>
 
-  <h2 class="group-title farm-title">🌱 ファームで集める食材</h2>
-  <div class="grid">
-    {farm.map((i, idx) => (
-      <IngredientCard
-        slug={i.slug}
-        name={i.data.name}
-        icon={i.data.icon}
-        source={i.data.source}
-        category={i.data.category}
-        index={idx}
-      />
-    ))}
-  </div>
+  <FilterBar
+    placeholder="食材名で探す（例: トマト / tomato）"
+    total={all.length}
+    facets={categories.map((c) => ({ key: c, label: c }))}
+    facetLabel="カテゴリで絞り込む"
+  />
 
-  <h2 class="group-title treasure-title">🗺️ トレジャーで集める食材</h2>
-  <div class="grid">
-    {treasure.map((i, idx) => (
-      <IngredientCard
-        slug={i.slug}
-        name={i.data.name}
-        icon={i.data.icon}
-        source={i.data.source}
-        category={i.data.category}
-        index={idx}
-      />
-    ))}
-  </div>
-
-  {pantry.length > 0 && (
-    <>
-      <h2 class="group-title pantry-title">🧺 常備素材（はじめからある食材）</h2>
+  {groups.map((g) => (
+    <section class="group" data-filter-group>
+      <h2 class={`group-title ${g.key}-title`}>
+        {/* .group-title は flex（gap 12px）なので、アイコンと文字を1つの要素にまとめないと
+            絵文字と見出しの間が gap の分だけ開いてしまう */}
+        <span><Icon icon={g.icon} /> {g.label}</span>
+        <span class="group-count" data-filter-count>{g.items.length}</span>
+      </h2>
       <div class="grid">
-        {pantry.map((i, idx) => (
+        {g.items.map((i, idx) => (
           <IngredientCard
             slug={i.slug}
             name={i.data.name}
@@ -53,30 +52,21 @@ const pantry = all.filter((i) => i.data.source === 'pantry');
             source={i.data.source}
             category={i.data.category}
             index={idx}
+            showRole={false}
           />
         ))}
       </div>
-    </>
-  )}
+    </section>
+  ))}
 </BaseLayout>
 
 <style>
-  .lead {
-    color: var(--ink-soft);
-    margin-bottom: 30px;
-  }
-  .group-title {
-    font-size: 1.1rem;
-    margin: 30px 0 14px;
-    padding-bottom: 8px;
-    border-bottom: 3px dashed var(--paper-line);
-  }
-  .farm-title { color: var(--leaf); }
-  .treasure-title { color: var(--sea); }
-  .pantry-title { color: var(--pantry); }
+  .farm-title { color: var(--leaf-ink); }
+  .treasure-title { color: var(--sea-ink); }
+  .pantry-title { color: var(--pantry-ink); }
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 16px;
+    gap: var(--space-4);
   }
 </style>

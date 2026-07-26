@@ -6,6 +6,10 @@ import { stageHref } from '../../lib/stages';
 import { resolveMaterialList } from '../../lib/materials';
 import { buildChain } from '../../lib/chain';
 import ProcessingChain from '../../components/ProcessingChain.astro';
+import Icon from '../../components/Icon.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import PrevNext from '../../components/PrevNext.astro';
+import { intermediateGroups, flatten, siblings } from '../../lib/order';
 
 export async function getStaticPaths() {
   const intermediates = await getCollection('intermediates');
@@ -49,12 +53,15 @@ const usedInStages = allStages.filter((s) => {
   const inPhases = (s.data.phases ?? []).some((p) => (p.ingredients ?? []).includes(entry.slug));
   return inMain || inPhases;
 });
+
+// 一覧と同じ並びでの前後（src/lib/order.ts が唯一の定義）
+const { prev, next } = siblings(flatten(await intermediateGroups()), entry.slug);
 ---
 <BaseLayout title={name} description={`${name}の作り方と使用レシピ`}>
-  <a class="back" href={`${base}/intermediates/`}>← 加工素材図鑑に戻る</a>
+  <Breadcrumb items={[{ label: '加工素材図鑑', href: `${base}/intermediates/` }, { label: name }]} />
 
   <div class="detail-head">
-    <span class="detail-icon">{icon}</span>
+    <span class="detail-icon" aria-hidden="true">{icon}</span>
     <div>
       <h1>{name}</h1>
     </div>
@@ -73,7 +80,7 @@ const usedInStages = allStages.filter((s) => {
       <div class="chain-sources">
         {resolvedSources.map((s) => (
           <a class="chip source-chip" href={s.href}>
-            {s.icon} {s.name}
+            <Icon icon={s.icon} /> {s.name}
             {s.amount && <span class="chip-amount">×{s.amount}</span>}
           </a>
         ))}
@@ -81,7 +88,7 @@ const usedInStages = allStages.filter((s) => {
       <span class="chain-arrow" aria-hidden="true">→</span>
       {eq ? (
         <a class="chip equipment-chip" href={`${base}/equipment/${eq.slug}/`}>
-          {eq.data.icon} {eq.data.name}
+          <Icon icon={eq.data.icon} /> {eq.data.name}
           {steps > 1 && <span class="chip-steps">{steps}回</span>}
         </a>
       ) : action ? (
@@ -91,7 +98,7 @@ const usedInStages = allStages.filter((s) => {
         </span>
       ) : null}
       <span class="chain-arrow" aria-hidden="true">→</span>
-      <span class="chip result-chip">{icon} {name}</span>
+      <span class="chip result-chip"><Icon icon={icon} /> {name}</span>
     </div>
   </section>
 
@@ -103,7 +110,7 @@ const usedInStages = allStages.filter((s) => {
       <div class="chips">
         {usedInRecipes.map((r) => (
           <a class="chip" href={`${base}/recipes/${r.slug}/`}>
-            {r.data.icon} {r.data.name}
+            <Icon icon={r.data.icon} /> {r.data.name}
           </a>
         ))}
       </div>
@@ -116,7 +123,7 @@ const usedInStages = allStages.filter((s) => {
       <div class="chips">
         {usedInIntermediates.map((i) => (
           <a class="chip" href={`${base}/intermediates/${i.slug}/`}>
-            {i.data.icon} {i.data.name}
+            <Icon icon={i.data.icon} /> {i.data.name}
           </a>
         ))}
       </div>
@@ -129,7 +136,7 @@ const usedInStages = allStages.filter((s) => {
       <div class="chips">
         {usedInStages.map((s) => (
           <a class="chip" href={stageHref(s)}>
-            {s.data.icon} {s.data.name}
+            <Icon icon={s.data.icon} /> {s.data.name}
           </a>
         ))}
       </div>
@@ -142,86 +149,49 @@ const usedInStages = allStages.filter((s) => {
       <Content />
     </section>
   )}
+
+  <PrevNext
+    prev={prev && { href: `${base}/intermediates/${prev.slug}/`, name: prev.data.name, icon: prev.data.icon }}
+    next={next && { href: `${base}/intermediates/${next.slug}/`, name: next.data.name, icon: next.data.icon }}
+    indexHref={`${base}/intermediates/`}
+    indexLabel="加工素材図鑑の一覧へ"
+  />
 </BaseLayout>
 
 <style>
-  .back {
-    display: inline-block;
-    margin-bottom: 20px;
-    font-family: var(--font-data);
-    font-size: 0.82rem;
-    color: var(--ink-soft);
-    text-decoration: none;
-  }
-  .back:hover { text-decoration: underline; }
-  .detail-head {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 24px;
-  }
   .detail-icon {
-    font-size: 3rem;
-  }
-  .box {
-    background: var(--white);
-    border: 2px solid var(--paper-line);
-    border-radius: 14px;
-    padding: 18px 20px;
-    margin-bottom: 16px;
-  }
-  .box h2 {
-    font-size: 0.95rem;
-    margin-bottom: 10px;
+    font-size: var(--display-lg);
   }
   .chain {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: var(--space-3);
   }
   .chain-sources {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-2);
   }
   .chain-arrow {
-    font-size: 1.3rem;
+    font-size: var(--text-lg);
     color: var(--ink-soft);
   }
   .chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-  }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    text-decoration: none;
-    color: var(--ink);
-    background: var(--cream);
-    border: 2px solid var(--paper-line);
-    border-radius: 999px;
-    padding: 5px 12px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    transition: transform 0.15s ease, background 0.15s ease;
-  }
-  a.chip:hover {
-    transform: translateY(-1px);
-    background: var(--white);
+    gap: var(--space-2);
   }
   .source-chip {
     background: var(--white);
   }
   .equipment-chip {
-    background: #e9f0e0;
-    border-color: #c3d4ad;
+    background: var(--herb-soft);
+    border-color: var(--herb-line);
   }
   .action-chip {
-    background: #e9f0e0;
-    border-color: #c3d4ad;
+    background: var(--herb-soft);
+    border-color: var(--herb-line);
   }
   .result-chip {
     background: var(--butter);
@@ -230,11 +200,11 @@ const usedInStages = allStages.filter((s) => {
   .chip-amount,
   .chip-steps {
     font-family: var(--font-data);
-    font-size: 0.72rem;
+    font-size: var(--text-2xs);
     color: var(--ink-soft);
     background: var(--paper-line);
-    border-radius: 999px;
-    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    padding: 2px var(--space-2);
   }
 
   @media (max-width: 560px) {

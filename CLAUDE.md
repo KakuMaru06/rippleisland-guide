@@ -21,7 +21,49 @@
   - URL も分離: ストーリー・サブは `/stages/<slug>/`、マルチは `/stages/multi/<slug>/`。判定とURL生成は `src/lib/stages.ts`（`isMultiStage` / `stageHref` / `stageIndexHref`）を必ず使う
   - 詳細ページの中身は `src/components/StageDetail.astro` を両ルートで共有（`BaseLayout` はこのコンポーネント内で描画）
   - ナビのアクティブ判定は前方一致の最長一致。URLから決められないページは `BaseLayout` の `navHref` で上書きする
+- **一覧の並び順・グループ分けは `src/lib/order.ts` が唯一の定義。各ページに sort / filter を書かない**（詳細ページの「前へ／次へ」が一覧と食い違うため）。一覧は `xxxGroups()` を、詳細は `siblings(flatten(await xxxGroups()), slug)` を使う
+  - 詳細ページの上は `src/components/Breadcrumb.astro`（`← 一覧に戻る` の置き換え）、下は `src/components/PrevNext.astro`
+  - ステージはマルチとストーリーで一覧が別なので前後を混ぜない（`StageDetail` が `isMultiStage` で切り替える）
+- 一覧ページの絞り込みは `src/components/FilterBar.astro`（クライアントサイド／ビルド不要）
+  - カード側が `data-filter-item` `data-filter-text`（名前・カテゴリ・slug を連結）を出力する。ページ側は何も渡さなくてよい
+  - グループ分けした一覧は 見出し＋grid を `<section data-filter-group>` で包む → 中身が全部消えたら見出しごと隠れる。件数バッジは `<span class="group-count" data-filter-count>`
+  - 検索は NFKC 正規化＋カタカナ→ひらがな変換で比較するので「トマト／とまと／tomato(slug)」のどれでも当たる
+  - ファセットは単一選択。1件しかない区分はチップにしない（検索と変わらないため）
+  - 絞り込み状態は `?q=` `?f=` に `replaceState` で同期していて、そのURLで開くと復元される
+- **アクセシビリティの規約**（詳細と実測は `plans/003-accessibility-audit-fixes.md`）
+  - `BaseLayout` の `.skip-link` → `<main id="main" tabindex="-1">` は対で必要。`main` を触るときに id / tabindex を落とさない
+  - アンカーとフォーカス移動が sticky 看板の下に隠れないよう `html` に `scroll-padding-top: calc(var(--header-h) + var(--space-2))`。要素ごとの `scroll-margin-top` は原則不要
+  - **★ や ● のような記号は `role="img"` + `aria-label` で。** role の無い `<span>` への `aria-label` は仕様上は無効（Chrome は拾うがATによる）。文字で難易度を併記している場所（レシピ詳細）は逆に粒を `aria-hidden` にする
+  - 入力欄・ボタンの**枠は `--paper-line` を使わない**（白の上で 1.4:1、1.4.11 の 3:1 未達）。操作できる部品の境界は `--pantry`(4.5:1)。カードの枠は装飾なので `--paper-line` のままでよい
+  - 単一文字のキーショートカットは付けない（WCAG 2.1.4）。検索欄へのジャンプは `Ctrl/⌘ + /`
+  - **絵文字は読み上げから外す。** 名前と並べるインラインの絵文字は `src/components/Icon.astro`（`<Icon icon={x.icon} /> {x.name}`）、専用クラスを持つ大きいアイコン（`jar-icon` `detail-icon` など）は既存 span に `aria-hidden="true"` を足す。**クラス付き span を `<Icon>` に置き換えないこと**（親の scoped style は子コンポーネントに効かずサイズ指定が飛ぶ）
+    - `.chip` `.role-tag` `.group-title` は `flex` + `gap` なので、アイコンを別要素にするとすきまが空白グリフ(3.6px)から gap の値に変わる。`.group-title`(gap 12px) では `<span>` でアイコンと文字を1つにまとめて詰まりを保つ
+    - 記号だけのラベル（`●○○` など）は `FilterBar` の `srLabel` で読み上げ名を別に渡す
+- **sticky なヘッダーの高さは CSS 変数 `--header-h`**（`Nav.astro` が ResizeObserver で実測値を入れる）。sticky な絞り込みバー・フェーズナビの `top` と、アンカーの `scroll-margin-top` は必ずこれを基準に計算する
+  - スクロール時は `<header>` に `is-condensed`、`<html>` に `is-scrolled` が付く（看板をたたむ／狭い画面でチップ行を隠す）
+  - 1039px 以下ではリンク列が横スクロール（内容669px / 画面375px）。**スクロールできる向きだけ端をマスクでぼかし**、開いた時点で現在地のリンクを中央に寄せ、セッション初回だけ軽く振って動くことを見せる。スナップは付けない（先頭のスナップ位置が padding 分ずれて左端のフェードが消えなくなる）
+  - **たたむ／開くのしきい値は往復で別（80px / 12px のヒステリシス）。1本にすると境界で止まったとき伸び縮みが止まらなくなる。** 差は看板が縮む量（狭い画面で約50px）より大きく保つこと。`overflow-anchor: none` と、アニメーション中に `--header-h` を書かない仕組みもこの発振対策なので外さない
+- 700px 以下は一等地を詰める設定が入っている（`.page-main` の padding / eyebrow 非表示 / 絞り込みバーと グループ見出しの余白）。**`.group-title` の上書きは `global.css` の定義より後に書くこと**（詳細度が同じなので前に置くと base が勝つ）
+- 一覧ページの見出しは `src/components/PageHeader.astro`（eyebrow＋h1＋リード文の帯）。新しい一覧を足すときもこれを使う。`accent` はコレクションごとの色（食材=leaf / 加工素材=herb / 置物=pantry / レシピ=coral / ステージ=sea / マルチ=butter）
+  - `h1` のパターンは3つだけ: 一覧＝この帯、詳細＝`.detail-head h1`、それ以外＝`global.css` の既定値。ページ個別に `h1` のサイズを書かない
+  - トップページは6コレクションのタイル（件数つき）＝サイトマップ兼用。コレクションを増やしたらここにも足す
+- **昼夜（ダークモード）は `global.css` の `:root` で `light-dark(昼, 夜)` を使う。1トークン＝2行1組**（1行目は古いブラウザ用の保険で昼の値、2行目が `light-dark()`）。コンポーネント側には色を書かない
+  - 切り替えは `color-scheme` が本体。既定は `light dark`（OS追従）で、`ThemeToggle.astro` のボタンが `<html data-theme="light|dark">` を立てると `:root[data-theme=…]` が `color-scheme` を固定し、`light-dark()` が全部それに従う＝**トークンの定義を二重に持たない**
+  - 3状態（OS追従 → ライト → ダーク）。設定は localStorage。**`BaseLayout` の head 内 `is:inline` スクリプトが描画前に属性を立てる**（外すと保存した設定で開いたとき一瞬ライトが見える）。ボタンのアイコンと読み上げ文も JS ではなく CSS（`display:none` で1つだけ出す）で切り替えているのは同じ理由
+  - **板（看板）の上の文字に `--cream` を使わない。** 夜は `--cream` が地の焦げ茶になりサイト名が消える。板の上は必ず `--wood-text` / `--wood-text-soft`
+  - `--butter` の塗りの上に乗る `--butter-darkest` は夜でも暗いままにする
+- OG メタは `BaseLayout` にまとめてある。画像は共通1枚で、**`public/og.png` があればそれ、無ければ `og.svg`**（ビルド時に `existsSync` で判定）。URL は `astro.config.mjs` の `site` 基準の絶対URL
+- **見た目の値は `src/styles/global.css` の `:root` のトークンを使う。`.astro` に直値を書かない**
+  - タイポ `--text-2xs/xs/sm/md/base/lg/xl` ＋ `--display-sm/md/lg`、余白 `--space-1..12`（4の倍数）、角丸 `--radius-xs/sm/md/lg/xl/pill`
+  - 例外は絵文字アイコンの `font-size`（文字組みでなく図版サイズなので直値のまま）
+  - `.lead` `.back` `.detail-head` `.box` `.chip` `.group-title` `.role-tag` `.stars` `.level` は `global.css` の共通実装。
+    各ページで再定義せず、違う値が要るときだけ scoped style で差分を上書きする（Astro の scoped は属性セレクタ分だけ強いので必ず勝つ）
+  - **淡色の上に小さい文字を置くときは役割色ではなく ink シェード**（`--coral-ink` `--leaf-ink` `--sea-ink` `--pantry-ink` `--butter-ink`）を使う。役割色そのままだと WCAG AA に届かない。色のアイデンティティは背景とドットが担う
+  - 難易度はレシピ3段階＝`.level` の ●○（コーラル）、ステージ5段階＝`.stars` の ★☆（バター）。尺度が違うので粒を混ぜない
+  - ナビは サイト名＋リンク7つ＋テーマボタン で container の内寸 1000px に対し実測 980px。**リンク・padding・gap のどれを増やしても看板が2段になって高さが倍になる**
+  - 1039px 以下の `.signboard-inner` は flex ではなく **grid**（1段目＝サイト名＋テーマボタン／2段目＝リンク列、たたむと1行）。1列目の `minmax(0, 1fr)` は必須で、これが無いと子が画面幅を超えて 320px で横スクロールが出る
 - 動作確認は `npm run build`。dev サーバーはポート4321（ユーザーが起動していることが多い）
+  - ブラウザペインは環境によって描画されずスクリーンショットが撮れないが、`javascript_tool` の `getComputedStyle` / `getBoundingClientRect` は使える。`is-condensed` / `is-scrolled` を手で付ければスクロール後の状態も測れる
 
 ## データ更新ワークフロー（重要）
 

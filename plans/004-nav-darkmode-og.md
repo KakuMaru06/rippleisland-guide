@@ -1,6 +1,6 @@
 # 004 — 積み残し3件（前後ナビ＋パンくず／ダークモード／OGメタ）
 
-- **Status**: 3件とも DONE（未コミット）。残る手作業は **og.svg → public/og.png の書き出しだけ**
+- **Status**: 3件とも DONE。OG画像も仮版の `public/og.png` を作成済み（デザインを詰めたければ差し替えるだけ）
 - **経緯**: 2026-07-26、002・003 で先送りしていた「フェーズ外・積み残し」をまとめて実施
 
 ---
@@ -99,11 +99,24 @@ URL は `astro.config.mjs` の `site` を基準にした絶対URL。
 **X・Discord は SVG の og:image を扱わない**ので、`BaseLayout` は
 `public/og.png` があればそちらを、無ければ `og.svg` を指す（`existsSync` でビルド時に判定）。
 
-### 残作業（ユーザー側）
+### PNG の作り方（`public/og.png`・仮版を作成済み）
 
-`public/og.svg` を 1200×630 の PNG に書き出して `public/og.png` として置く。
-置くだけで自動的に切り替わる（コード変更は不要）。ブラウザで og.svg を開いてスクリーンショット、
-または Inkscape・Figma などで書き出せばよい。SVG 内の絵文字はレンダラによって字形が変わる点に注意。
+依存を増やさずに作る方法として、**ブラウザの canvas で描いて PNG を書き出した**。
+`.NET`(System.Drawing) や自前の PNG エンコーダだと絵文字がカラーで出ない／描けないため。
+
+1. 一時的な保存用サーバを立てる（`127.0.0.1:4399` で POST を受けて `public/og.png` に書くだけ、
+   保存したら自分で終了する使い捨てスクリプト）
+2. dev サーバのページを開き、`javascript_tool` で `<canvas>` に描画。
+   ページが読み込んでいる Web フォント（M PLUS Rounded 1c / Zen Kaku Gothic New）は
+   `document.fonts.load()` してから使えば canvas でもそのまま使える
+3. `canvas.toBlob()` → `fetch(POST)` で保存。**画像データをエージェントの文脈に通さずに済む**
+
+作り直すときの注意:
+- **リード文は右のアイコンに掛かる。** `measureText` で幅を測り、900px に収まるまで縮める処理を入れてある
+- 絵文字の字形は OS 依存（この仮版は Windows の Segoe UI Emoji）
+
+デザインを詰めた本番版に差し替えるなら、`public/og.svg` を Figma 等で開いて
+1200×630 の PNG に書き出し、`public/og.png` を置き換えるだけでよい（コード変更は不要）。
 
 ## 積み残し
 

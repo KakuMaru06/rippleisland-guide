@@ -5,7 +5,7 @@
 | 001 | [図鑑ページのカードグリッドをスタガー表示で登場させる](./001-catalog-grid-stagger-entrance.md) | LOW | DONE |
 | 002 | [デザイン調整ロードマップ（3フェーズ）](./002-design-tuning-roadmap.md) | HIGH | フェーズ1〜3 DONE / 積み残しのみ |
 | 003 | [アクセシビリティ監査（WCAG 2.1 AA）と修正](./003-accessibility-audit-fixes.md) | HIGH | 監査＋修正＋絵文字の集約＋モバイル圧縮まで DONE |
-| 004 | [積み残し3件（前後ナビ＋パンくず／ダークモード／OGメタ）](./004-nav-darkmode-og.md) | MID | DONE（残るは og.png の書き出しのみ） |
+| 004 | [積み残し3件（前後ナビ＋パンくず／ダークモード／OGメタ）](./004-nav-darkmode-og.md) | MID | DONE |
 
 ## 実行順序・依存関係
 

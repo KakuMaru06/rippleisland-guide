@@ -18,16 +18,16 @@ const sections = [
     label: '食材図鑑',
     count: ingredients.length,
     unit: '種',
-    desc: 'ファーム・トレジャーが集める素材と、はじめから使える常備素材。',
+    desc: 'ファーム・トレジャーが集める食材と、はじめから使える常備食材。',
     accent: 'leaf',
   },
   {
     href: `${base}/intermediates/`,
     icon: '🥣',
-    label: '加工素材図鑑',
+    label: '加工食材図鑑',
     count: intermediates.length,
     unit: '種',
-    desc: '素材を器具で加工した、料理の一歩手前のもの。',
+    desc: '食材を器具で加工した、料理の一歩手前のもの。',
     accent: 'herb',
   },
   {
@@ -54,7 +54,7 @@ const sections = [
     label: 'ステージ攻略',
     count: stages.filter((s) => !isMultiStage(s)).length,
     unit: '面',
-    desc: 'エピソードごとの出現素材・レシピと攻略のポイント。',
+    desc: 'エピソードごとの出現食材・レシピと攻略のポイント。',
     accent: 'sea',
   },
   {
@@ -68,12 +68,6 @@ const sections = [
   },
 ];
 
-const roles = [
-  { key: 'kitchen', label: 'キッチン', icon: '🔪', desc: '料理・ドリンクの調理を担当。注文をさばき続ける。' },
-  { key: 'hall', label: 'ホール', icon: '🍽️', desc: '提供とお皿洗い。バッシングでお客さんを回転させる。' },
-  { key: 'farm', label: 'ファーム', icon: '🌱', desc: '畑で野菜を栽培。料理のベースを支える縁の下の力持ち。' },
-  { key: 'treasure', label: 'トレジャー', icon: '🗺️', desc: '釣り・採集・ペットのお世話でマップを駆け回る。' },
-];
 ---
 <BaseLayout title="トップ">
   <section class="hero">
@@ -98,26 +92,12 @@ const roles = [
     ))}
   </nav>
 
-  <section class="roles">
-    <h2>4つの役割</h2>
-    <p class="section-lead">ステージ開始時にランダムで割り振られる役割。食材はファームとトレジャーが集め、キッチンとホールがお客さんに届けます。</p>
-    <div class="role-grid">
-      {roles.map((r, idx) => (
-        <div class={`role-card ${r.key} stagger-item`} style={`--i: ${idx}`}>
-          <span class="role-icon" aria-hidden="true">{r.icon}</span>
-          <h3>{r.label}</h3>
-          <p>{r.desc}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
   <section class="reading">
     <h2>このサイトの読み方</h2>
     <ol class="reading-list">
-      <li><strong>作りたい料理から引く</strong> — レシピ帳で料理を開くと、材料と使う器具、加工素材の下ごしらえの手順まで一続きで出ます。</li>
-      <li><strong>手元の素材から引く</strong> — 食材・加工素材のページには「これを使う料理」が自動で並びます。余った素材の使い道はここから。</li>
-      <li><strong>ステージから引く</strong> — ステージ攻略には、その面で出る素材と作れる料理がまとまっています。連続ステージはフェーズごとに追えます。</li>
+      <li><strong>作りたい料理から引く</strong> — レシピ帳で料理を開くと、材料と使う器具、加工食材の下ごしらえの手順まで一続きで出ます。</li>
+      <li><strong>手元の食材から引く</strong> — 食材・加工食材のページには「これを使う料理」が自動で並びます。余った食材の使い道はここから。</li>
+      <li><strong>ステージから引く</strong> — ステージ攻略には、その面で出る食材と作れる料理がまとまっています。連続ステージはフェーズごとに追えます。</li>
     </ol>
     <p class="reading-note">
       各図鑑の一覧は上部の検索欄で絞り込めます。「トマト／とまと／tomato」のどれでも引けます。
@@ -135,9 +115,14 @@ const roles = [
     margin: var(--space-3) 0 var(--space-5);
   }
   .hero-lead {
-    max-width: 620px;
+    /* 単位を px ではなく em にする理由と 40 という値は PageHeader.astro の .lead と同じ。
+       620px だと1文字あふれて「す。」だけが3行目に残る */
+    max-width: 40em;
     margin: 0 auto;
     color: var(--ink-soft);
+    word-break: auto-phrase;
+    /* 中央揃えなので pretty ではなく balance。行長がそろわないと中央の軸がぶれて見える */
+    text-wrap: balance;
   }
 
   /* トップをサイトマップとして使えるよう、ナビと同じ6つを件数つきのタイルで並べる */

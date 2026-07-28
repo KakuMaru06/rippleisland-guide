@@ -17,7 +17,7 @@ const multiStages = await orderedMultiStages();
   <PageHeader eyebrow="Multiplayer" title="マルチプレイ攻略" icon="🤝" accent="butter">
     <p class="lead">
       マルチプレイ専用の連続ミッションをまとめています。1つのミッションが複数フェーズ続けて進み、
-      フェーズが進むごとに素材とレシピが増えていくのが特徴です。
+      フェーズが進むごとに食材とレシピが増えていくのが特徴です。
     </p>
   </PageHeader>
 
@@ -46,6 +46,7 @@ const multiStages = await orderedMultiStages();
           episode={s.data.episode}
           stage={s.data.stage}
           difficulty={s.data.difficulty}
+          description={s.data.description}
           href={stageHref(s)}
           phaseCount={phaseCount(s)}
           index={idx}
@@ -84,7 +85,7 @@ const multiStages = await orderedMultiStages();
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: var(--space-4);
   }
   .empty {

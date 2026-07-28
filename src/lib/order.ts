@@ -12,8 +12,11 @@ export type Group<T> = {
   key: string;
   /** 見出しに出す名前 */
   label: string;
+  /** 並べ替えに使う名前。label に「〜で作れる加工食材」のような接尾辞が付く場合に、
+      素の器具名で五十音順に並べるため（未指定なら label で並べる） */
+  sortName?: string;
   icon: string;
-  /** 見出しをリンクにするとき（加工素材＝器具ページへ） */
+  /** 見出しをリンクにするとき（加工食材＝器具ページへ） */
   href?: string;
   items: T[];
 };
@@ -36,7 +39,7 @@ export function siblings<T extends { slug: string }>(list: T[], slug: string) {
 const INGREDIENT_GROUPS = [
   { key: 'farm', icon: '🌱', label: 'ファームで集める食材' },
   { key: 'treasure', icon: '🗺️', label: 'トレジャーで集める食材' },
-  { key: 'pantry', icon: '🧺', label: '常備素材（はじめからある食材）' },
+  { key: 'pantry', icon: '🧺', label: '常備食材（はじめからある食材）' },
 ];
 
 export async function ingredientGroups(): Promise<Group<CollectionEntry<'ingredients'>>[]> {
@@ -47,14 +50,16 @@ export async function ingredientGroups(): Promise<Group<CollectionEntry<'ingredi
   })).filter((g) => g.items.length > 0);
 }
 
-// ---- 加工素材: 使う器具ごと。器具名の五十音順、器具の無いものは「その他」で末尾 ----
+// ---- 加工食材: 使う器具ごと。器具名の五十音順、器具の無いものは「その他」で末尾 ----
 export async function intermediateGroups(): Promise<Group<CollectionEntry<'intermediates'>>[]> {
   const all = await getCollection('intermediates');
   const groups = new Map<string, Group<CollectionEntry<'intermediates'>>>();
 
   for (const entry of all) {
     let key = 'other';
-    let label = 'その他';
+    // 器具の無いものは「その他で作れる」と繋がらないので、この行だけ別の文言にする
+    let label = 'その他の加工食材';
+    let sortName: string | undefined;
     let icon = '🧺';
     let href: string | undefined;
 
@@ -62,13 +67,15 @@ export async function intermediateGroups(): Promise<Group<CollectionEntry<'inter
       const eq = await getEntry(entry.data.equipment);
       if (eq) {
         key = eq.slug;
-        label = eq.data.name;
+        // 食材図鑑の「ファームで集める食材」と同じ形にそろえる
+        label = `${eq.data.name}で作れる加工食材`;
+        sortName = eq.data.name;
         icon = eq.data.icon;
         href = `${base}/equipment/${eq.slug}/`;
       }
     }
 
-    if (!groups.has(key)) groups.set(key, { key, label, icon, href, items: [] });
+    if (!groups.has(key)) groups.set(key, { key, label, sortName, icon, href, items: [] });
     groups.get(key)!.items.push(entry);
   }
 
@@ -79,7 +86,9 @@ export async function intermediateGroups(): Promise<Group<CollectionEntry<'inter
   return [...groups.values()].sort((a, b) => {
     if (a.key === 'other') return 1;
     if (b.key === 'other') return -1;
-    return a.label.localeCompare(b.label, 'ja');
+    // 接尾辞を含む label ではなく素の器具名で比較する（「鍋」と「鍋つかみ」のような
+    // 前方一致の組み合わせで、接尾辞の1文字目が順序を決めてしまうのを避ける）
+    return (a.sortName ?? a.label).localeCompare(b.sortName ?? b.label, 'ja');
   });
 }
 

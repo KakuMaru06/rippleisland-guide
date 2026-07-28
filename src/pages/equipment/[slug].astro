@@ -29,7 +29,7 @@ const usedIn = allRecipes.filter((r) =>
   (r.data.equipment ?? []).some((eq) => eq.slug === entry.slug)
 );
 
-// この器具でできる加工素材を逆引き（元素材つきで表示）
+// この器具でできる加工食材を逆引き（元素材つきで表示）
 const allIntermediates = await getCollection('intermediates');
 const makes = await Promise.all(
   allIntermediates
@@ -46,7 +46,7 @@ const makes = await Promise.all(
 // 一覧と同じ並びでの前後（src/lib/order.ts が唯一の定義。フラットな配列なので flatten は不要）
 const { prev, next } = siblings(await orderedEquipment(), entry.slug);
 ---
-<BaseLayout title={name} description={`${name}の使い方と対応素材・レシピ`}>
+<BaseLayout title={name} description={`${name}の使い方と対応食材・レシピ`}>
   <Breadcrumb items={[{ label: '置物図鑑', href: `${base}/equipment/` }, { label: name }]} />
 
   <div class="detail-head">
@@ -79,7 +79,7 @@ const { prev, next } = siblings(await orderedEquipment(), entry.slug);
 
   {materials.length > 0 && (
     <section class="box">
-      <h2>対応素材</h2>
+      <h2>対応食材</h2>
       <div class="chips">
         {materials.map((m) => (
           <a class="chip" href={`${base}/ingredients/${m.slug}/`}>
@@ -92,7 +92,7 @@ const { prev, next } = siblings(await orderedEquipment(), entry.slug);
 
   {makes.length > 0 && (
     <section class="box">
-      <h2>この器具でできる加工素材（{makes.length}）</h2>
+      <h2>この器具でできる加工食材（{makes.length}）</h2>
       <ul class="make-list">
         {makes.map(({ entry: m, sources }) => (
           <li>
@@ -178,7 +178,7 @@ const { prev, next } = siblings(await orderedEquipment(), entry.slug);
     flex-wrap: wrap;
     gap: var(--space-2);
   }
-  /* 元素材 → 加工素材 の一覧 */
+  /* 元素材 → 加工食材 の一覧 */
   .make-list {
     list-style: none;
     margin: 0;

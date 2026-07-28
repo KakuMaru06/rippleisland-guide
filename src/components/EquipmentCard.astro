@@ -13,15 +13,21 @@ const { slug, name, icon, action, actionEn, index = 0 } = Astro.props;
 // FilterBar の検索対象。動作名（切る/焼く…）と英語表記でも引ける
 const filterText = [name, action, actionEn, slug].filter(Boolean).join(' ');
 ---
-<a class="jar stagger-item" style={`--i: ${Math.min(index, 12)}`} href={`${base}/equipment/${slug}/`} data-filter-item data-filter-text={filterText}>
-  <span class="jar-lid" aria-hidden="true"></span>
-  <span class="jar-icon" aria-hidden="true">{icon}</span>
-  <span class="jar-name">{name}</span>
+<a class="worktop stagger-item" style={`--i: ${Math.min(index, 12)}`} href={`${base}/equipment/${slug}/`} data-filter-item data-filter-text={filterText}>
+  <span class="counter-top" aria-hidden="true">
+    {/* 影はアイコンの足元に付くので、天板ではなくアイコンを基準に置く。
+        影のぶんだけ重心が下がり、天板の中で光学的に中央に見える */}
+    <span class="tool-stand" aria-hidden="true">
+      <span class="drop" aria-hidden="true"></span>
+      <span class="tool-icon" aria-hidden="true">{icon}</span>
+    </span>
+  </span>
+  <span class="tool-name">{name}</span>
   {action && <span class="action-tag">{action}{actionEn ? ` (${actionEn})` : ''}</span>}
 </a>
 
 <style>
-  .jar {
+  .worktop {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -30,35 +36,71 @@ const filterText = [name, action, actionEn, slug].filter(Boolean).join(' ');
     text-decoration: none;
     color: var(--ink);
     background: var(--white);
-    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xl) var(--radius-xl);
-    padding: var(--space-6) var(--space-4) var(--space-4);
+    border-radius: var(--radius-md);
+    padding: 0 0 var(--space-4);
+    overflow: hidden;
     box-shadow: 0 6px 0 var(--shadow);
     border: 2px solid var(--paper-line);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
-  .jar:hover {
+  .worktop:hover {
     transform: translateY(-3px);
     box-shadow: 0 9px 0 var(--shadow);
   }
-  .jar-lid {
+  /* 作業台の天板。木目は縞を1本だけ、下端に小口の暗いラインを添える */
+  .counter-top {
+    position: relative;
+    flex-shrink: 0;
+    width: 100%;
+    height: 96px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      linear-gradient(
+        180deg,
+        var(--counter) 0%,
+        var(--counter) 50%,
+        var(--counter-grain) 50%,
+        var(--counter-grain) 54%,
+        var(--counter) 54%,
+        var(--counter) 100%
+      );
+    border-bottom: 3px solid var(--counter-edge);
+  }
+  .tool-stand {
+    /* flex にして箱の高さをアイコンの高さに一致させる。
+       block + line-height:0 だと行box がつぶれ、影が足元より上に入る */
+    position: relative;
+    display: flex;
+  }
+  .drop {
     position: absolute;
-    top: -8px;
+    bottom: -4px;
     left: 50%;
     transform: translateX(-50%);
-    width: 46%;
-    height: 12px;
-    background: var(--lid);
-    border-radius: var(--radius-sm);
+    width: 42px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--drop-shadow);
   }
-  .jar-icon {
+  .tool-icon {
+    position: relative;
+    z-index: 1;
     font-size: var(--display-md);
     line-height: 1;
-    margin-bottom: 2px;
   }
-  .jar-name {
+  .tool-name {
+    /* 天板の小口のすぐ下に文字が貼りつかないよう、板から一段落とす */
+    margin-top: var(--space-2);
+    /* 「コーヒーメーカー」が 150px 幅のカードで2行に折れるため左右を詰める
+       （実寸 121.6px に対し padding 16px だと使える幅が 112.8px しかない） */
+    padding: 0 var(--space-2);
     font-family: var(--font-display);
     font-weight: 700;
     font-size: var(--text-md);
+    text-align: center;
   }
   .action-tag {
     margin-top: var(--space-2);

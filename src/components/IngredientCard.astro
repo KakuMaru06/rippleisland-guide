@@ -25,6 +25,7 @@ const filterText = [name, category, roleLabel, slug].join(' ');
   data-facet={category}
 >
   <span class="jar-lid" aria-hidden="true"></span>
+  <span class="jar-shine" aria-hidden="true"></span>
   <span class="jar-icon" aria-hidden="true">{icon}</span>
   <span class="jar-name">{name}</span>
   <span class="jar-category">{category}</span>
@@ -32,45 +33,6 @@ const filterText = [name, category, roleLabel, slug].join(' ');
 </a>
 
 <style>
-  .jar {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-1);
-    text-decoration: none;
-    color: var(--ink);
-    background: var(--white);
-    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xl) var(--radius-xl);
-    padding: var(--space-6) var(--space-4) var(--space-4);
-    box-shadow: 0 6px 0 var(--shadow);
-    border: 2px solid var(--paper-line);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-  }
-  .jar:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 9px 0 var(--shadow);
-  }
-  .jar-lid {
-    position: absolute;
-    top: -8px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 46%;
-    height: 12px;
-    background: var(--lid);
-    border-radius: var(--radius-sm);
-  }
-  .jar-icon {
-    font-size: var(--display-md);
-    line-height: 1;
-    margin-bottom: 2px;
-  }
-  .jar-name {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: var(--text-md);
-  }
   .jar-category {
     font-family: var(--font-data);
     font-size: var(--text-2xs);

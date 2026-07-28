@@ -3,7 +3,7 @@ import { defineCollection, z, reference } from 'astro:content';
 // 食材の入手区分。farm/treasure は役割が調達する食材、pantry ははじめからキッチンにある常備素材
 const gatherRole = z.enum(['farm', 'treasure', 'pantry']);
 
-// 素材参照。素材（ingredients）と加工素材（intermediates）、
+// 素材参照。素材（ingredients）と加工食材（intermediates）、
 // 料理をそのまま材料に使うケース（recipes）が混ざるため、
 // zod の union だと reference() が先勝ちで誤判定するので slug 文字列で持ち、
 // 表示時に src/lib/materials.ts で解決する（存在しない slug はビルド時にエラー）。
@@ -21,13 +21,13 @@ const ingredients = defineCollection({
   }),
 });
 
-// 加工素材（中間素材）。素材を器具で加工してできる、料理の一歩手前のもの
+// 加工食材（中間素材）。素材を器具で加工してできる、料理の一歩手前のもの
 const intermediates = defineCollection({
   type: 'content',
   schema: z.object({
     name: z.string(),
     icon: z.string().default('🥣'),
-    // 元素材。素材・別の加工素材どちらも指定できる
+    // 元素材。素材・別の加工食材どちらも指定できる
     sources: z.array(
       z.object({
         item: materialSlug,
@@ -51,7 +51,7 @@ const recipes = defineCollection({
     difficulty: z.number().min(1).max(3).default(1), // 1〜3（★の数）
     ingredients: z.array(
       z.object({
-        item: materialSlug, // 素材・加工素材・料理のいずれかの slug
+        item: materialSlug, // 素材・加工食材・料理のいずれかの slug
         amount: z.string().optional(), // 例: "2個"
       })
     ),
@@ -83,7 +83,7 @@ const stages = defineCollection({
     stage: z.union([z.number(), z.string()]).optional(), // エピソード内のステージ番号
     icon: z.string().default('🏝️'),
     difficulty: z.number().min(1).max(5).optional(), // ★1〜5（未設定なら表示しない）
-    ingredients: z.array(materialSlug).optional(), // 出てくる素材・加工素材
+    ingredients: z.array(materialSlug).optional(), // 出てくる素材・加工食材
     recipes: z.array(materialSlug).optional(), // 出てくるレシピ
     points: z.array(z.string()).optional(), // 攻略のポイント（箇条書き）
     description: z.string().optional(),

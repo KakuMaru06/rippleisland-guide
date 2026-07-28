@@ -1,7 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { base } from './paths';
 
-// 素材参照（slug 文字列）を「素材 / 加工素材 / 料理」のどれかに解決するためのヘルパー。
+// 素材参照（slug 文字列）を「素材 / 加工食材 / 料理」のどれかに解決するためのヘルパー。
 // frontmatter では reference() を使わず slug 文字列で持っているので、
 // ここで一括して実体に変換し、存在しない slug はビルドを止めて知らせる。
 
@@ -27,7 +27,7 @@ async function getIndex(): Promise<Map<string, ResolvedMaterial>> {
     getCollection('recipes'),
   ]);
   const map = new Map<string, ResolvedMaterial>();
-  // 同じ slug があった場合は 素材 > 加工素材 > 料理 の順で優先
+  // 同じ slug があった場合は 素材 > 加工食材 > 料理 の順で優先
   for (const r of recipes as CollectionEntry<'recipes'>[]) {
     map.set(r.slug, {
       kind: 'recipe',

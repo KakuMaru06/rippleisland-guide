@@ -67,6 +67,7 @@ const categories = [...categoryCounts.entries()]
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: var(--space-4);
+    /* 行間は蓋が上にはみ出す 10px 分を足して広めに（加工食材の一覧と同じ値にする） */
+    gap: var(--space-6) var(--space-4);
   }
 </style>

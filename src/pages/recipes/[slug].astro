@@ -24,12 +24,12 @@ const { name, icon, difficulty, ingredients, tips, combineOnly } = entry.data;
 // レシピは3段階。ステージの★5段階と混同されないよう●で表す（global.css の .level）
 const level = '●'.repeat(difficulty) + '○'.repeat(3 - difficulty);
 
-// 材料の詳細。素材・加工素材・料理のどれでも参照できる
+// 材料の詳細。素材・加工食材・料理のどれでも参照できる
 const resolvedIngredients = await resolveMaterialList(ingredients, `レシピ:${name}`);
 
-const KIND_LABEL = { ingredient: '素材', intermediate: '加工素材', recipe: '料理' } as const;
+const KIND_LABEL = { ingredient: '素材', intermediate: '加工食材', recipe: '料理' } as const;
 
-// 材料に加工素材が含まれる場合、その加工ルートをさかのぼって工程一覧にする
+// 材料に加工食材が含まれる場合、その加工ルートをさかのぼって工程一覧にする
 const chain = await buildChain(ingredients, entry.slug);
 
 // 使う器具（置物コレクションから解決）
@@ -48,7 +48,9 @@ const { prev, next } = siblings(flatten(await recipeGroups()), entry.slug);
     <div class="ticket-head">
       <span class="detail-icon" aria-hidden="true">{icon}</span>
       <div>
-        <h1>{name}</h1>
+        {/* マーカーは h1 ではなく中の span に敷く。h1 のままだと折り返したとき
+            ブロック全体が1本の帯になるので、行ごとに引き直せる inline 要素が要る */}
+        <h1><span class="marked">{name}</span></h1>
         {/* 「難易度 1 / 3」は .level-note に文字で出ているので、粒は装飾扱いにして二重読みを避ける。
             p に aria-label を付けると、逆にその文字の方が読まれなくなる */}
         <p class="level"><span aria-hidden="true">{level}</span> <span class="level-note">難易度 {difficulty} / 3</span></p>
@@ -118,7 +120,13 @@ const { prev, next } = siblings(flatten(await recipeGroups()), entry.slug);
 <style>
   .ticket-detail {
     position: relative;
-    background: var(--white);
+    /* 料理ノートの方眼。罫線（横だけ）にすると本文の行送りと合わない位置に線が来て
+       ずれが目立つので、行と対応しない方眼にしている */
+    --grid-pitch: 24px;
+    background:
+      repeating-linear-gradient(90deg, var(--paper-grid) 0 1px, transparent 1px var(--grid-pitch)),
+      repeating-linear-gradient(180deg, var(--paper-grid) 0 1px, transparent 1px var(--grid-pitch)),
+      var(--white);
     border: 2px dashed var(--paper-line);
     border-radius: var(--radius-sm);
     padding: var(--space-7) var(--space-6) var(--space-6);
@@ -137,13 +145,28 @@ const { prev, next } = siblings(flatten(await recipeGroups()), entry.slug);
     align-items: center;
     gap: var(--space-4);
   }
-  /* 他の詳細ページ（食材・加工素材・置物・ステージ）と同じ大アイコン */
+  /* 他の詳細ページ（食材・加工食材・置物・ステージ）と同じ大アイコン */
   .detail-icon {
     font-size: var(--display-lg);
   }
   .ticket-head h1 {
     margin: 0 0 var(--space-1);
     font-size: var(--text-xl);
+  }
+  /* 蛍光マーカーの一筆。179deg で 180 からわずかに倒し、手で引いた線のように傾ける。
+     box-decoration-break: clone が無いと、折り返した2行目に帯が引かれない */
+  .marked {
+    background-image: linear-gradient(
+      179deg,
+      transparent 0 38%,
+      var(--marker) 46%,
+      var(--marker) 88%,
+      transparent 96%
+    );
+    padding: 0 var(--space-2);
+    margin-left: calc(var(--space-2) * -1);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
   .level {
     margin: var(--space-1) 0 0;
@@ -182,7 +205,7 @@ const { prev, next } = siblings(flatten(await recipeGroups()), entry.slug);
     font-size: var(--text-sm);
     color: var(--ink-soft);
   }
-  /* 加工素材・料理を材料に使うときのタグ（素材の role-tag と対になる見た目） */
+  /* 加工食材・料理を材料に使うときのタグ（素材の role-tag と対になる見た目） */
   .material-tag {
     display: inline-flex;
     align-items: center;

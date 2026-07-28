@@ -57,42 +57,43 @@ const { prev, next } = siblings(
   entry.slug
 );
 
-// 出てくる素材・レシピ（素材・加工素材・レシピを解決）
+// 出てくる食材・レシピ（素材・加工食材・レシピを解決）
 const ingredients = await resolveMaterials(entry.data.ingredients, `${name} の素材`);
 const recipes = await resolveMaterials(entry.data.recipes, `${name} のレシピ`);
 ---
 <BaseLayout title={name} description={`${name}（${episodeLabel}）の攻略情報`} navHref={backHref}>
   <Breadcrumb items={[{ label: backLabel, href: backHref }, { label: name }]} />
 
-  <div class="detail-head">
-    <span class="detail-icon" aria-hidden="true">{icon}</span>
-    <div>
-      <h1>{name}</h1>
-      <div class="tags">
-        <span class="episode-tag">{episodeIcon && <Icon icon={episodeIcon} />}{episodeIcon && ' '}{episodeLabel}</span>
-        {continuous && <span class="continuous-tag"><span aria-hidden="true">🔁</span> {phases.length}フェーズ連続</span>}
-        {stars && <span class="stars" role="img" aria-label={`難易度 ${difficulty} / 5`}>{stars}</span>}
+  <div class="map-detail">
+    <span class="tape" aria-hidden="true"></span>
+    <div class="detail-head">
+      <span class="detail-icon" aria-hidden="true">{icon}</span>
+      <div>
+        <h1>{name}</h1>
+        <div class="tags">
+          <span class="episode-tag">{episodeIcon && <Icon icon={episodeIcon} />}{episodeIcon && ' '}{episodeLabel}</span>
+          {continuous && <span class="continuous-tag"><span aria-hidden="true">🔁</span> {phases.length}フェーズ連続</span>}
+          {stars && <span class="stars" role="img" aria-label={`難易度 ${difficulty} / 5`}>{stars}</span>}
+        </div>
       </div>
     </div>
-  </div>
 
-  {description && (
-    <section class="box">
-      <h2>このステージについて</h2>
-      <p>{description}</p>
-    </section>
-  )}
+    {description && (
+      <section class="sheet-section">
+        <h2>このステージについて</h2>
+        <p>{description}</p>
+      </section>
+    )}
 
-  {phases.length > 0 && (
-    <>
-      <section class="box">
+    {phases.length > 0 && (
+      <section class="sheet-section">
         <h2>{isMultiStage(entry) ? 'このミッション' : 'このステージ'}全体で出てくるもの</h2>
         <div class="table-wrap">
           <table class="phase-table">
             <thead>
               <tr>
                 <th>フェーズ</th>
-                <th>素材</th>
+                <th>食材</th>
                 <th>レシピ</th>
               </tr>
             </thead>
@@ -118,7 +119,49 @@ const recipes = await resolveMaterials(entry.data.recipes, `${name} のレシピ
           </table>
         </div>
       </section>
+    )}
 
+    {ingredients.length > 0 && (
+      <section class="sheet-section">
+        <h2>出てくる食材</h2>
+        <div class="chips">
+          {ingredients.map((i) => (
+            <a class="chip" href={i.href}><Icon icon={i.icon} /> {i.name}</a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {recipes.length > 0 && (
+      <section class="sheet-section">
+        <h2>出てくるレシピ</h2>
+        <div class="chips">
+          {recipes.map((r) => (
+            <a class="chip" href={r.href}><Icon icon={r.icon} /> {r.name}</a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {points && points.length > 0 && (
+      <section class="tips">
+        <h2><span aria-hidden="true">💡</span> 攻略のポイント</h2>
+        <ul class="point-list">
+          {points.map((p) => <li>{p}</li>)}
+        </ul>
+      </section>
+    )}
+
+    {entry.body.trim() && (
+      <section class="sheet-section">
+        <h2>メモ</h2>
+        <Content />
+      </section>
+    )}
+  </div>
+
+  {phases.length > 0 && (
+    <>
       <nav class="phase-jump" aria-label="フェーズへ移動">
         {phases.map((p) => (
           <a class="jump-chip" href={`#${p.id}`}><Icon icon={p.icon} /> {p.label}</a>
@@ -126,7 +169,8 @@ const recipes = await resolveMaterials(entry.data.recipes, `${name} のレシピ
       </nav>
 
       {phases.map((p) => (
-        <section class="box phase-section" id={p.id}>
+        <section class="map-detail phase-section" id={p.id}>
+          <span class="tape" aria-hidden="true"></span>
           <h2 class="phase-title">
             <Icon icon={p.icon} /> {p.label}
             {p.difficulty && (
@@ -136,7 +180,7 @@ const recipes = await resolveMaterials(entry.data.recipes, `${name} のレシピ
           {p.description && <p class="phase-desc">{p.description}</p>}
           {p.ingredients.length > 0 && (
             <>
-              <h3>出てくる素材</h3>
+              <h3>出てくる食材</h3>
               <div class="chips">
                 {p.ingredients.map((i) => (
                   <a class="chip" href={i.href}><Icon icon={i.icon} /> {i.name}</a>
@@ -167,44 +211,6 @@ const recipes = await resolveMaterials(entry.data.recipes, `${name} のレシピ
     </>
   )}
 
-  {ingredients.length > 0 && (
-    <section class="box">
-      <h2>出てくる素材</h2>
-      <div class="chips">
-        {ingredients.map((i) => (
-          <a class="chip" href={i.href}><Icon icon={i.icon} /> {i.name}</a>
-        ))}
-      </div>
-    </section>
-  )}
-
-  {recipes.length > 0 && (
-    <section class="box">
-      <h2>出てくるレシピ</h2>
-      <div class="chips">
-        {recipes.map((r) => (
-          <a class="chip" href={r.href}><Icon icon={r.icon} /> {r.name}</a>
-        ))}
-      </div>
-    </section>
-  )}
-
-  {points && points.length > 0 && (
-    <section class="box">
-      <h2><span aria-hidden="true">💡</span> 攻略のポイント</h2>
-      <ul class="point-list">
-        {points.map((p) => <li>{p}</li>)}
-      </ul>
-    </section>
-  )}
-
-  {entry.body.trim() && (
-    <section class="box">
-      <h2>メモ</h2>
-      <Content />
-    </section>
-  )}
-
   <PrevNext
     prev={prev && { href: stageHref(prev), name: prev.data.name, icon: prev.data.icon }}
     next={next && { href: stageHref(next), name: next.data.name, icon: next.data.icon }}
@@ -214,6 +220,69 @@ const recipes = await resolveMaterials(entry.data.recipes, `${name} のレシピ
 </BaseLayout>
 
 <style>
+  /* 地図の切れ端そのもの。詳細ページは面積が大きいので一覧より少し大きめのテープを使う */
+  .map-detail {
+    position: relative;
+    background: var(--white);
+    border: 2px solid var(--paper-line);
+    border-radius: var(--radius-sm);
+    padding: var(--space-7) var(--space-6) var(--space-6);
+    margin-bottom: var(--space-4);
+    --tape-w: 68px;
+    --tape-h: 26px;
+  }
+  .map-detail > .tape {
+    top: 2px;
+    left: -16px;
+  }
+  /* フェーズの紙は一覧カードと同じサイズのテープを右上に留めて単調さを避ける */
+  .phase-section {
+    --tape-w: 56px;
+    --tape-h: 22px;
+    --tape-rot: 34deg;
+  }
+  .phase-section > .tape {
+    top: -12px;
+    left: auto;
+    right: -10px;
+  }
+
+  /* 紙の中の区画。白カードの入れ子ではなく破線の罫線で区切る */
+  .sheet-section h2 {
+    font-size: var(--text-md);
+    margin: var(--space-6) 0 var(--space-3);
+  }
+  .sheet-section ~ .sheet-section {
+    border-top: 2px dashed var(--paper-line);
+    margin-top: var(--space-4);
+    padding-top: var(--space-1);
+  }
+  /* 攻略のポイントは付箋のように紙の上に貼る（レシピ詳細の .tips と同じ扱い） */
+  .tips {
+    margin-top: var(--space-6);
+    background: var(--butter-soft);
+    border-radius: var(--radius-md);
+    padding: var(--space-4) var(--space-4);
+  }
+  .tips h2 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-md);
+    color: var(--butter-deep);
+  }
+  .tips .point-list {
+    color: var(--butter-deep);
+  }
+
+  @media (max-width: 700px) {
+    .map-detail {
+      padding: var(--space-5) var(--space-4) var(--space-4);
+      /* 紙の padding が詰まるぶんテープを一覧カードと同じ小ささに戻す。
+         68px のままだと斜めのテープが大アイコンの角にかぶる */
+      --tape-w: 56px;
+      --tape-h: 22px;
+    }
+  }
+
   .detail-icon {
     font-size: var(--display-lg);
   }

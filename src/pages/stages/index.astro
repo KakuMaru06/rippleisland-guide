@@ -20,7 +20,7 @@ const multiCount = all.filter((s) => s.data.episode === 'multi').length;
 ---
 <BaseLayout title="ステージ攻略" description="リップルアイランドのステージ別攻略情報">
   <PageHeader eyebrow="Stages" title="ステージ攻略" icon="🏝️" accent="sea">
-    <p class="lead">エピソードごとのステージ攻略情報です。出てくる素材・レシピと攻略のポイントをまとめています。</p>
+    <p class="lead">エピソードごとのステージ攻略情報です。出てくる食材・レシピと攻略のポイントをまとめています。</p>
   </PageHeader>
 
   <FilterBar
@@ -49,6 +49,7 @@ const multiCount = all.filter((s) => s.data.episode === 'multi').length;
             episode={s.data.episode}
             stage={s.data.stage}
             difficulty={s.data.difficulty}
+            description={s.data.description}
             phaseCount={phaseCount(s)}
             index={idx}
           />
@@ -111,7 +112,7 @@ const multiCount = all.filter((s) => s.data.episode === 'multi').length;
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: var(--space-4);
   }
 </style>

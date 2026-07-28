@@ -27,14 +27,14 @@ const usedIn = allRecipes.filter((r) =>
   r.data.ingredients.some((ing) => ing.item === entry.slug)
 );
 
-// この食材から作れる加工素材を逆引き
+// この食材から作れる加工食材を逆引き
 const allIntermediates = await getCollection('intermediates');
 const madeInto = allIntermediates.filter((m) =>
   m.data.sources.some((s) => s.item === entry.slug)
 );
 
 // この食材を加工できる器具を逆引き。
-// 置物シートの「対応素材」に加えて、加工素材の「使う器具」からも拾う
+// 置物シートの「対応素材」に加えて、加工食材の「使う器具」からも拾う
 const allEquipment = await getCollection('equipment');
 const equipmentSlugs = new Set<string>();
 for (const eq of allEquipment) {
@@ -100,7 +100,7 @@ const appearsIn = allStages.filter(
 
   {madeInto.length > 0 && (
     <section class="box">
-      <h2>この食材から作る加工素材（{madeInto.length}）</h2>
+      <h2>この食材から作る加工食材（{madeInto.length}）</h2>
       <div class="chips">
         {madeInto.map((m) => (
           <a class="chip" href={`${base}/intermediates/${m.slug}/`}>
@@ -116,7 +116,7 @@ const appearsIn = allStages.filter(
     {usedIn.length === 0 ? (
       <p class="empty">
         直接の材料になるレシピはありません。
-        {madeInto.length > 0 && '上の加工素材にしてから料理に使います。'}
+        {madeInto.length > 0 && '上の加工食材にしてから料理に使います。'}
       </p>
     ) : (
       <ul class="used-list">

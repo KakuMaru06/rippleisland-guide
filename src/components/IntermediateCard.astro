@@ -11,56 +11,21 @@ interface Props {
   filterExtra?: string;
 }
 const { slug, name, icon, equipmentLabel, index = 0, filterExtra } = Astro.props;
-// FilterBar の検索対象。器具名まで含めるので「鍋」でもその器具の加工素材が引ける
+// FilterBar の検索対象。器具名まで含めるので「鍋」でもその器具の加工食材が引ける
 const filterText = [name, equipmentLabel, filterExtra, slug].filter(Boolean).join(' ');
 ---
 <a class="jar stagger-item" style={`--i: ${Math.min(index, 12)}`} href={`${base}/intermediates/${slug}/`} data-filter-item data-filter-text={filterText}>
   <span class="jar-lid" aria-hidden="true"></span>
+  <span class="jar-shine" aria-hidden="true"></span>
   <span class="jar-icon" aria-hidden="true">{icon}</span>
   <span class="jar-name">{name}</span>
   {equipmentLabel && <span class="equipment-tag">{equipmentLabel}</span>}
 </a>
 
 <style>
+  /* 加工食材は蓋の色を少し変えて素材カードと見分けやすくする */
   .jar {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-1);
-    text-decoration: none;
-    color: var(--ink);
-    background: var(--white);
-    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xl) var(--radius-xl);
-    padding: var(--space-6) var(--space-4) var(--space-4);
-    box-shadow: 0 6px 0 var(--shadow);
-    border: 2px solid var(--paper-line);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-  }
-  .jar:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 9px 0 var(--shadow);
-  }
-  .jar-lid {
-    /* 加工素材は蓋の色を少し変えて素材カードと見分けやすくする */
-    position: absolute;
-    top: -8px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 46%;
-    height: 12px;
-    background: var(--lid-herb);
-    border-radius: var(--radius-sm);
-  }
-  .jar-icon {
-    font-size: var(--display-md);
-    line-height: 1;
-    margin-bottom: 2px;
-  }
-  .jar-name {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: var(--text-md);
+    --lid-color: var(--lid-herb);
   }
   .equipment-tag {
     margin-top: var(--space-2);

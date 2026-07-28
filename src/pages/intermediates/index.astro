@@ -12,22 +12,22 @@ const all = await getCollection('intermediates');
 // 使う器具ごとのグループ。並び順の定義は src/lib/order.ts（詳細ページの前後ナビと共有）
 const sortedGroups = await intermediateGroups();
 ---
-<BaseLayout title="加工素材図鑑" description="リップルアイランドの加工素材（中間素材）一覧">
-  <PageHeader eyebrow="Intermediates" title="加工素材図鑑" icon="🥣" accent="herb">
-    <p class="lead">素材を器具で加工してできる、料理の一歩手前の「加工素材」の一覧です。</p>
+<BaseLayout title="加工食材図鑑" description="リップルアイランドの加工食材（中間素材）一覧">
+  <PageHeader eyebrow="Intermediates" title="加工食材図鑑" icon="🥣" accent="herb">
+    <p class="lead">食材を器具で加工してできる、料理の一歩手前の「加工食材」の一覧です。</p>
   </PageHeader>
 
   <div class="how-it-works">
     <p class="how-title"><span aria-hidden="true">🔧</span> 加工の仕組み</p>
     <p>
-      素材を器具に置いて加工すると<strong>加工素材</strong>になります。
-      加工素材はそのままレシピの材料になったり、さらに別の器具で加工して次の加工素材になったりします。
+      食材を器具に置いて加工すると<strong>加工食材</strong>になります。
+      加工食材はそのままレシピの材料になったり、さらに別の器具で加工して次の加工食材になったりします。
       これらを組み合わせることで、最終的な料理が完成します。
     </p>
   </div>
 
   <FilterBar
-    placeholder="加工素材・器具名で探す（例: カットトマト / 鍋）"
+    placeholder="加工食材・器具名で探す（例: カットトマト / 鍋）"
     total={all.length}
   />
 
@@ -42,13 +42,15 @@ const sortedGroups = await intermediateGroups();
         <span class="group-count" data-filter-count>{g.items.length}</span>
       </h2>
       <div class="grid">
+        {/* 検索用の語は素の器具名だけを渡す。label の「〜で作れる加工食材」は
+            全カードに同じ語が入るだけで絞り込みの役に立たない */}
         {g.items.map((i, idx) => (
           <IntermediateCard
             slug={i.slug}
             name={i.data.name}
             icon={i.data.icon}
             equipmentLabel={g.key === 'other' ? i.data.action : undefined}
-            filterExtra={[g.label, i.data.action].filter(Boolean).join(' ')}
+            filterExtra={[g.sortName ?? g.label, i.data.action].filter(Boolean).join(' ')}
             index={idx}
           />
         ))}
@@ -78,6 +80,7 @@ const sortedGroups = await intermediateGroups();
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: var(--space-4);
+    /* 行間は蓋が上にはみ出す 10px 分を足して広めに（食材の一覧と同じ値にする） */
+    gap: var(--space-6) var(--space-4);
   }
 </style>

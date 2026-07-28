@@ -8,6 +8,7 @@ interface Props {
   episode: number | string; // 1〜6 のほか "5-1" のようなエリア、'sub' / 'multi'
   stage?: number | string;
   difficulty?: number;
+  description?: string;
   /** リンク先。マルチ専用ステージは /stages/multi/<slug>/ になるので指定する */
   href?: string;
   /** 連続ステージのフェーズ数（0なら表示しない） */
@@ -21,6 +22,7 @@ const {
   episode,
   stage,
   difficulty,
+  description,
   href = `${base}/stages/${slug}/`,
   phaseCount = 0,
   index = 0,
@@ -35,58 +37,57 @@ const stageNo =
         : `${episode}`;
 const stars = difficulty ? '★'.repeat(difficulty) + '☆'.repeat(5 - difficulty) : null;
 // FilterBar の検索対象。「5-2」のようなステージ番号でも引ける
-const filterText = [name, stageNo, `エピソード${episode}`, slug].join(' ');
+const filterText = [name, stageNo, `エピソード${episode}`, description, slug].filter(Boolean).join(' ');
 ---
 <a
-  class="jar stagger-item"
+  class="map-scrap stagger-item"
   style={`--i: ${Math.min(index, 12)}`}
   href={href}
   data-filter-item
   data-filter-text={filterText}
   data-facet={phaseCount > 0 ? 'continuous' : 'single'}
 >
-  <span class="jar-lid" aria-hidden="true"></span>
-  <span class="jar-icon" aria-hidden="true">{icon}</span>
-  <span class="stage-no">{stageNo}</span>
-  <span class="jar-name">{name}</span>
-  {stars && <span class="stars" role="img" aria-label={`難易度 ${difficulty} / 5`}>{stars}</span>}
-  {phaseCount > 0 && <span class="phase-count"><span aria-hidden="true">🔁</span> 全{phaseCount}フェーズ</span>}
+  <span class="tape" aria-hidden="true"></span>
+  <div class="scrap-head">
+    <span class="scrap-icon" aria-hidden="true">{icon}</span>
+    <span class="stage-no">{stageNo}</span>
+  </div>
+  <h3 class="scrap-name">{name}</h3>
+  {description && <p class="scrap-desc">{description}</p>}
+  <div class="scrap-meta">
+    {stars && <span class="stars" role="img" aria-label={`難易度 ${difficulty} / 5`}>{stars}</span>}
+    {phaseCount > 0 && <span class="phase-count"><span aria-hidden="true">🔁</span> 全{phaseCount}フェーズ</span>}
+  </div>
 </a>
 
 <style>
-  .jar {
+  .map-scrap {
     position: relative;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--space-1);
     text-decoration: none;
     color: var(--ink);
     background: var(--white);
-    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xl) var(--radius-xl);
-    padding: var(--space-6) var(--space-4) var(--space-4);
-    box-shadow: 0 6px 0 var(--shadow);
     border: 2px solid var(--paper-line);
+    border-radius: var(--radius-xs);
+    padding: var(--space-6) var(--space-4) var(--space-4);
+    box-shadow: 3px 4px 0 var(--shadow);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
-  .jar:hover {
+  .map-scrap:hover {
     transform: translateY(-3px);
-    box-shadow: 0 9px 0 var(--shadow);
+    box-shadow: 4px 6px 0 var(--shadow);
   }
-  .jar-lid {
-    position: absolute;
-    top: -8px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 46%;
-    height: 12px;
-    background: var(--lid);
-    border-radius: var(--radius-sm);
+  .scrap-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
   }
-  .jar-icon {
+  .scrap-icon {
     font-size: var(--display-md);
     line-height: 1;
-    margin-bottom: 2px;
   }
   .stage-no {
     font-family: var(--font-data);
@@ -96,10 +97,22 @@ const filterText = [name, stageNo, `エピソード${episode}`, slug].join(' ');
     border-radius: var(--radius-pill);
     padding: 2px var(--space-3);
   }
-  .jar-name {
+  .scrap-name {
     font-family: var(--font-display);
     font-weight: 700;
     font-size: var(--text-md);
+    margin: var(--space-1) 0 0;
+  }
+  .scrap-desc {
+    font-size: var(--text-sm);
+    color: var(--ink-soft);
+    margin: 0;
+  }
+  .scrap-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
   }
   .phase-count {
     font-family: var(--font-data);

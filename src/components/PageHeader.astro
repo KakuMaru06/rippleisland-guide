@@ -16,7 +16,7 @@ interface Props {
 const { eyebrow, title, icon, accent = 'coral' } = Astro.props;
 ---
 <header class={`page-head accent-${accent}`}>
-  <p class="eyebrow">{eyebrow}</p>
+  <p class="eyebrow page-tab">{eyebrow}</p>
   <h1>
     {icon && <span class="page-head-icon" aria-hidden="true">{icon}</span>}
     {title}
@@ -25,25 +25,65 @@ const { eyebrow, title, icon, accent = 'coral' } = Astro.props;
 </header>
 
 <style>
+  /* サイト名が「攻略ノート」なので、この帯はバインダーの中扉に見立てている。
+     左のとじしろ＋綴じ穴（背景のグラデーションだけで描く）と、
+     上端から飛び出すインデックスタブ（英字ラベルの置き場）の2点で構成する */
   .page-head {
-    background: var(--white);
+    position: relative;
+    --gutter: 30px;      /* とじしろの幅 */
+    --hole-r: 5px;       /* 綴じ穴の半径 */
+    --tab-rise: 28px;    /* タブが上に飛び出す量。.page-tab の実高と合わせる */
+    background:
+      /* 綴じ穴。穴の中はカードの面ではなくページの地（--cream）を見せる */
+      radial-gradient(circle at var(--hole-x) 22%, var(--hole-fill)),
+      radial-gradient(circle at var(--hole-x) 50%, var(--hole-fill)),
+      radial-gradient(circle at var(--hole-x) 78%, var(--hole-fill)),
+      /* とじしろの地＋境界の罫線。border-left の色帯の代わりにこれが現在地を示す */
+      linear-gradient(
+        90deg,
+        var(--accent-soft) 0 var(--gutter),
+        var(--accent) var(--gutter) calc(var(--gutter) + 2px),
+        var(--white) calc(var(--gutter) + 2px)
+      );
+    --hole-x: calc(var(--gutter) / 2);
+    /* 縁を 0.5px ぼかしてジャギーを消す */
+    --hole-fill:
+      var(--cream) 0 calc(var(--hole-r) - 0.5px),
+      var(--paper-line) var(--hole-r) calc(var(--hole-r) + 1px),
+      transparent calc(var(--hole-r) + 1.5px);
     border: 2px solid var(--paper-line);
-    border-left: 8px solid var(--accent);
     border-radius: var(--radius-lg);
-    padding: var(--space-5) var(--space-6);
-    margin-bottom: var(--space-6);
+    /* 左だけ、とじしろを避けて字を始める */
+    padding: var(--space-5) var(--space-6) var(--space-5) calc(var(--gutter) + var(--space-5));
+    /* 飛び出したタブが上の要素に被らないよう、その分だけ下げる。
+       流し込みの eyebrow 1行が無くなった分とほぼ相殺される */
+    margin: var(--tab-rise) 0 var(--space-6);
     box-shadow: 0 4px 0 var(--shadow);
   }
-  .accent-coral { --accent: var(--coral); }
-  .accent-leaf { --accent: var(--leaf); }
-  .accent-sea { --accent: var(--sea); }
-  .accent-butter { --accent: var(--butter); }
-  .accent-pantry { --accent: var(--pantry); }
-  .accent-herb { --accent: var(--lid-herb); }
+  /* --accent=罫線とタブの頭 / --accent-soft=とじしろとタブの地 /
+     --accent-ink=淡色の上に乗る小さい字（役割色のままだと AA に届かない） */
+  .accent-coral { --accent: var(--coral); --accent-soft: var(--coral-soft); --accent-ink: var(--coral-ink); }
+  .accent-leaf { --accent: var(--leaf); --accent-soft: var(--leaf-soft); --accent-ink: var(--leaf-ink); }
+  .accent-sea { --accent: var(--sea); --accent-soft: var(--sea-soft); --accent-ink: var(--sea-ink); }
+  .accent-butter { --accent: var(--butter); --accent-soft: var(--butter-soft); --accent-ink: var(--butter-ink); }
+  .accent-pantry { --accent: var(--pantry); --accent-soft: var(--pantry-soft); --accent-ink: var(--pantry-ink); }
+  .accent-herb { --accent: var(--lid-herb); --accent-soft: var(--herb-soft); --accent-ink: var(--herb); }
 
-  /* <p> の既定マージンで帯が無駄に伸びるので落とす */
-  .page-head .eyebrow {
-    margin: 0;
+  /* インデックスタブ。カードの上端に接して立ち、下枠だけ落として本体とつなげる */
+  .page-tab {
+    position: absolute;
+    right: var(--space-6);
+    bottom: 100%;
+    margin: 0 0 -2px;
+    padding: 3px var(--space-3) 5px;
+    line-height: 1.4;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border: 2px solid var(--paper-line);
+    border-bottom: none;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    /* タブの頭にコレクション色を1本。塗り分けを増やさずに色を効かせる */
+    box-shadow: inset 0 3px 0 var(--accent);
   }
   .page-head h1 {
     display: flex;
@@ -57,22 +97,38 @@ const { eyebrow, title, icon, accent = 'coral' } = Astro.props;
     font-size: 0.9em;
     line-height: 1;
   }
-  /* リード文は帯の中で締める */
+  /* リード文は帯の中で締める。
+     **単位は ch ではなく em。** ch は「0」の字幅（このフォントでは約0.5em）が基準なので、
+     全角の日本語だと 64ch でも32文字しか入らず、35文字前後のリード文が数文字だけ次行に落ちる。
+     em なら全角1文字＝1em なので、そのまま「1行あたりの文字数」として読める。
+     40em＝約40文字は、日本語の可読行長（35〜45文字）の中で、現行6本のリード文が
+     どれも「1行に収まる」か「2行目に十分な文字数が残る」に落ちる値（実測で決めた）。
+     38em だと置物図鑑（39文字）が1文字あふれて「ます。」だけが2行目に残る */
   .page-head :global(.lead) {
     margin: var(--space-3) 0 0;
-    max-width: 64ch;
+    max-width: 40em;
+    /* 折り返しを文節の切れ目に寄せる。これが無いとマルチの
+       「複数フェ｜ーズ」のようにカタカナ語の途中で切れる。
+       text-wrap は auto-phrase 未対応ブラウザ向けの保険（Chrome では出番が無い） */
+    word-break: auto-phrase;
+    text-wrap: pretty;
   }
 
   /* 狭い画面では看板＋帯＋絞り込みバーで画面が埋まるので、帯の余白を詰める */
   @media (max-width: 700px) {
     .page-head {
-      padding: var(--space-4);
+      --gutter: 22px;
+      --hole-r: 4px;
+      --tab-rise: 24px;
+      padding: var(--space-4) var(--space-4) var(--space-4) calc(var(--gutter) + var(--space-3));
       margin-bottom: var(--space-5);
     }
-    /* 英字ラベルは真下の h1（同じ意味の日本語）と重複するので、狭い画面では落とす。
-       コレクションの識別は左端のアクセント色が担う */
-    .page-head .eyebrow {
-      display: none;
+    /* 以前はここで英字ラベルを落としていたが、タブに移って本文の行を食わなくなったので残す。
+       コレクションの識別はタブ＋とじしろの色が担う */
+    .page-tab {
+      right: var(--space-4);
+      font-size: var(--text-2xs);
+      padding: 2px var(--space-2) 4px;
     }
     .page-head :global(.lead) {
       margin-top: var(--space-2);

@@ -41,6 +41,15 @@
   --pantry-soft: light-dark(#f1e4cf, #3b2d20);
   --white: #ffffff;
   --white: light-dark(#ffffff, #2f2620);        /* カード・box の面 */
+  --paper-grid: rgba(59, 42, 32, 0.05);
+  --paper-grid: light-dark(rgba(59, 42, 32, 0.05), rgba(255, 255, 255, 0.05));
+  /* 方眼の線。面の上に重ねるので不透明色ではなく半透明で持つ（--white を変えても追従する）。
+     「線が出たり消えたりする」と見えることがあるが、原因はモニタのシャープネス補正で、
+     1px の線が勝手に強調されている（効き具合が周囲の明るさで変わるので明滅して見える）。
+     フレームバッファ上は一定なのでCSS側で追わないこと。モニタ側の設定で解決する */
+  --marker: rgba(255, 107, 74, 0.22);
+  --marker: light-dark(rgba(255, 107, 74, 0.22), rgba(255, 123, 92, 0.3));
+  /* 蛍光マーカーの一筆。文字の裏に敷くので --ink とのコントラストを落とさない濃さに留める */
   --shadow: rgba(59, 42, 32, 0.14);
   --shadow: light-dark(rgba(59, 42, 32, 0.14), rgba(0, 0, 0, 0.55));
 
@@ -68,16 +77,38 @@
   --wood-edge: light-dark(#3f2a1c, #1a110b);    /* 板の下端 */
   --wood-stripe: #cbb27a;
   --wood-stripe: light-dark(#cbb27a, #7a6642);  /* 看板のストライプ */
+  --wood-weave: rgba(255, 255, 255, 0.055);
+  --wood-weave: light-dark(rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.04));
+  /* 板の斜めストライプ（ゲームのロード画面の地）。板の色に白を薄く重ねるだけなので
+     --wood をどう変えても勝手に馴染む。濃くすると板の上の文字の判読性が落ちる */
   --wood-text: #f3e6d3;
   --wood-text: light-dark(#f3e6d3, #f0e2ce);    /* 板の上の文字 */
   --wood-text-soft: #e8d9c2;
   --wood-text-soft: light-dark(#e8d9c2, #d3c0a5);
+  --counter: #c99b6a;
+  --counter: light-dark(#c99b6a, #6b4d34);      /* 作業台の天板（--wood より明るい木） */
+  --counter-grain: #bd8d5a;
+  --counter-grain: light-dark(#bd8d5a, #634731); /* 天板の木目 */
+  --counter-edge: #a97c4d;
+  --counter-edge: light-dark(#a97c4d, #52381f); /* 天板の下端（小口） */
+  --drop-shadow: rgba(59, 42, 32, 0.28);
+  --drop-shadow: light-dark(rgba(59, 42, 32, 0.28), rgba(0, 0, 0, 0.5)); /* 道具の落ち影 */
   --lid: #b8895a;
-  --lid: light-dark(#b8895a, #8d6b48);          /* 瓶のふた（素材・置物・ステージ） */
+  --lid: light-dark(#b8895a, #8d6b48);          /* 瓶のふた（素材）。置物は瓶ではなく作業台なので使わない */
   --lid-herb: #8a9a6b;
-  --lid-herb: light-dark(#8a9a6b, #6d7a55);     /* 加工素材のふた */
+  --lid-herb: light-dark(#8a9a6b, #6d7a55);     /* 加工食材のふた */
+  --glass-shine: rgba(255, 255, 255, 0.95);
+  --glass-shine: light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.12)); /* 瓶のガラスハイライト。昼は陰を打ち消して白く抜け、夜は白飛びしないごく薄い値 */
+  --glass-shade: rgba(59, 42, 32, 0.1);
+  --glass-shade: light-dark(rgba(59, 42, 32, 0.1), rgba(0, 0, 0, 0.28));           /* 瓶の胴の左右の陰。汚れて見えない程度にごく薄く */
+  --lid-shade: rgba(0, 0, 0, 0.18);
+  --lid-shade: light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.32));              /* 蓋の下側に被せる厚み。色味を持たない半透明の暗色 */
+  --tape: rgba(255, 184, 35, 0.3);
+  --tape: light-dark(rgba(255, 184, 35, 0.3), rgba(255, 255, 255, 0.14)); /* ステージ地図の和紙テープ */
+  --tape-edge: rgba(184, 137, 90, 0.45);
+  --tape-edge: light-dark(rgba(184, 137, 90, 0.45), rgba(255, 255, 255, 0.28)); /* テープの両端 */
   --herb: #4a6a3a;
-  --herb: light-dark(#4a6a3a, #9dbd80);         /* 加工素材のアクセント */
+  --herb: light-dark(#4a6a3a, #9dbd80);         /* 加工食材のアクセント */
   --herb-soft: #e9f0e0;
   --herb-soft: light-dark(#e9f0e0, #2b3524);
   --herb-line: #c3d4ad;
@@ -114,8 +145,8 @@
   --radius-xs: 4px;
   --radius-sm: 6px;      /* 伝票（レシピカード）。紙らしさを出す意図的な小ささ */
   --radius-md: 12px;
-  --radius-lg: 14px;     /* ジャー型カード。瓶の丸み。この2つは例外として維持する */
-  --radius-xl: 20px;
+  --radius-lg: 28px;     /* ジャー型カード。瓶の丸み。この2つは例外として維持する */
+  --radius-xl: 24px;
   --radius-pill: 999px;
 
   --font-display: 'M PLUS Rounded 1c', sans-serif;
@@ -324,6 +355,88 @@ main:focus {
   margin-bottom: var(--space-3);
 }
 
+/* 地図の切れ端に留めた和紙テープ。サイズ・位置・角度は使う側が
+   ローカル変数（--tape-w / --tape-h / --tape-rot）で上書きする */
+.tape {
+  position: absolute;
+  top: -0px;
+  left: -16px;
+  width: var(--tape-w, 56px);
+  height: var(--tape-h, 22px);
+  background: var(--tape);
+  border-left: 2px solid var(--tape-edge);
+  border-right: 2px solid var(--tape-edge);
+  transform: rotate(var(--tape-rot, -38deg));
+}
+
+/* 「瓶」のカード（素材・加工食材）。蓋の色は呼び出し側が --lid-color で上書きする
+   （既定は --lid ＝素材の茶色。加工食材は .jar { --lid-color: var(--lid-herb); } を1行足すだけ）。
+   カード固有の要素（.jar-category / .equipment-tag 等）は各コンポーネントの scoped style に残す */
+.jar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  text-decoration: none;
+  color: var(--ink);
+  /* 胴の丸み: 左右の端だけわずかに暗くして円筒の陰影を安く出す。中央は文字が乗るので --white のまま
+     角度は 90deg（真横＝陰が垂直）。斜めにすると瓶が傾いて見えるので傾けない */
+  background:
+    linear-gradient(90deg,
+      var(--glass-shade) 0%, transparent 34%,
+      transparent 74%, var(--glass-shade) 100%),
+    var(--white);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xl) var(--radius-xl);
+  /* 上は蓋が胴に 10px 食い込む分を見込んで1段大きい値にしている */
+  padding: var(--space-7) var(--space-4) var(--space-4);
+  box-shadow: 0 6px 0 var(--shadow);
+  border: 2px solid var(--paper-line);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.jar:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 0 var(--shadow);
+}
+/* 蓋は胴と同じ幅・厚めにするほど瓶に見える（実機で調整した値）。
+   width は padding box 基準なので枠の 2px 分だけ左右にはみ出させて胴と面を揃える */
+.jar-lid {
+  position: absolute;
+  top: -10px;
+  left: -2px;
+  right: -2px;
+  height: 18px;
+  /* 蓋の厚み: 下側だけ暗くして平たいタブに見えないようにする。色は増やさず半透明の被せで対応 */
+  background:
+    linear-gradient(180deg, transparent 0 58%, var(--lid-shade) 58% 100%),
+    var(--lid-color, var(--lid));
+  border-radius: var(--radius-sm);
+}
+.jar-icon {
+  font-size: var(--display-md);
+  line-height: 1;
+  margin-bottom: 2px;
+}
+.jar-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-md);
+}
+/* ガラスのハイライト。左寄り上部に縦長のスジを置く。overflow:hidden が使えない
+   （蓋が top:-8px でカード外に出ているため）ので、位置と大きさで角丸の外に出ないよう担保する。
+   胴の陰と同じく傾けない（rotate を入れると瓶だけ斜めに見える） */
+.jar-shine {
+  position: absolute;
+  top: 15%;
+  /* 胴の陰（左端から 34% で消える）の内側に置かないと、昼は白地に白のスジで見えなくなる */
+  left: 5%;
+  width: 7px;
+  height: 35%;
+  background: var(--glass-shine);
+  border-radius: var(--radius-pill);
+  pointer-events: none;
+}
+
 /* 素材・器具などへのリンクチップ */
 .chip {
   display: inline-flex;
@@ -351,6 +464,11 @@ a.chip:hover {
   align-items: center;
   gap: var(--space-3);
   font-size: var(--text-lg);
+  /* 「◯◯で作れる加工食材」のような長い見出しが狭い画面で折り返すとき、
+     最後の1文字だけが次行に落ちるのを避ける。どちらも未対応ブラウザでは
+     単に無視される（既定の「どこでも折り返す」に戻るだけ） */
+  text-wrap: pretty;
+  word-break: auto-phrase;
   margin: var(--space-7) 0 var(--space-4);
   padding-bottom: var(--space-2);
   border-bottom: 3px dashed var(--paper-line);

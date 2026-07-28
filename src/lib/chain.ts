@@ -2,8 +2,8 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { base } from './paths';
 import { resolveMaterial, type ResolvedMaterial } from './materials';
 
-// レシピや加工素材の材料をたどって、必要な加工工程を一覧にする。
-// 依存の深いもの（元になる加工素材）から先に並ぶので、そのまま下ごしらえの手順として読める。
+// レシピや加工食材の材料をたどって、必要な加工工程を一覧にする。
+// 依存の深いもの（元になる加工食材）から先に並ぶので、そのまま下ごしらえの手順として読める。
 
 export interface ChainStep {
   kind: 'intermediate' | 'recipe';
@@ -13,7 +13,7 @@ export interface ChainStep {
   href: string;
   /** この工程の材料 */
   sources: (ResolvedMaterial & { amount?: string })[];
-  /** 使う器具（加工素材は最大1つ、レシピは複数のことがある） */
+  /** 使う器具（加工食材は最大1つ、レシピは複数のことがある） */
   equipment: { slug: string; name: string; icon: string; href: string }[];
   /** 器具を使わない動作（例: 振る） */
   action?: string;
@@ -57,7 +57,7 @@ function equipmentInfo(entry: CollectionEntry<'equipment'>) {
 
 /**
  * 材料リストをたどって加工工程を集める。
- * @param items たどる材料（レシピの ingredients や加工素材の sources）
+ * @param items たどる材料（レシピの ingredients や加工食材の sources）
  * @param exclude 自分自身の slug（無限ループ防止）
  */
 export async function buildChain(

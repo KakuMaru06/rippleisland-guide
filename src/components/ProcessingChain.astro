@@ -14,7 +14,7 @@ const { steps, title = '下ごしらえの流れ' } = Astro.props;
 {steps.length > 0 && (
   <section class="box">
     <h2><span aria-hidden="true">🧑‍🍳</span> {title}（{steps.length}工程）</h2>
-    <p class="note">元になる素材から順に並べています。数字の順に作っていけば材料がそろいます。</p>
+    <p class="note">元になる食材から順に並べています。数字の順に作っていけば材料がそろいます。</p>
     <ol class="chain-list">
       {steps.map((step) => (
         <li>

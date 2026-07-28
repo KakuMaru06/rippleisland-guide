@@ -31,16 +31,16 @@ const resolvedSources = await resolveMaterialList(sources, `intermediates/${entr
 // 加工に使う器具
 const eq = equipment ? await getEntry(equipment) : undefined;
 
-// 元素材がさらに加工素材のとき、そこまでさかのぼった工程一覧
+// 元素材がさらに加工食材のとき、そこまでさかのぼった工程一覧
 const chain = await buildChain(sources, entry.slug);
 
-// この加工素材を使うレシピを逆引き
+// この加工食材を使うレシピを逆引き
 const allRecipes = await getCollection('recipes');
 const usedInRecipes = allRecipes.filter((r) =>
   r.data.ingredients.some((ing) => ing.item === entry.slug)
 );
 
-// この加工素材から作る加工素材を逆引き
+// この加工食材から作る加工食材を逆引き
 const allIntermediates = await getCollection('intermediates');
 const usedInIntermediates = allIntermediates.filter((i) =>
   i.data.sources.some((s) => s.item === entry.slug)
@@ -58,7 +58,7 @@ const usedInStages = allStages.filter((s) => {
 const { prev, next } = siblings(flatten(await intermediateGroups()), entry.slug);
 ---
 <BaseLayout title={name} description={`${name}の作り方と使用レシピ`}>
-  <Breadcrumb items={[{ label: '加工素材図鑑', href: `${base}/intermediates/` }, { label: name }]} />
+  <Breadcrumb items={[{ label: '加工食材図鑑', href: `${base}/intermediates/` }, { label: name }]} />
 
   <div class="detail-head">
     <span class="detail-icon" aria-hidden="true">{icon}</span>
@@ -69,7 +69,7 @@ const { prev, next } = siblings(flatten(await intermediateGroups()), entry.slug)
 
   {description && (
     <section class="box">
-      <h2>この加工素材について</h2>
+      <h2>この加工食材について</h2>
       <p>{description}</p>
     </section>
   )}
@@ -106,7 +106,7 @@ const { prev, next } = siblings(flatten(await intermediateGroups()), entry.slug)
 
   {usedInRecipes.length > 0 && (
     <section class="box">
-      <h2>この加工素材を使うレシピ（{usedInRecipes.length}）</h2>
+      <h2>この加工食材を使うレシピ（{usedInRecipes.length}）</h2>
       <div class="chips">
         {usedInRecipes.map((r) => (
           <a class="chip" href={`${base}/recipes/${r.slug}/`}>
@@ -119,7 +119,7 @@ const { prev, next } = siblings(flatten(await intermediateGroups()), entry.slug)
 
   {usedInIntermediates.length > 0 && (
     <section class="box">
-      <h2>この加工素材から作る加工素材（{usedInIntermediates.length}）</h2>
+      <h2>この加工食材から作る加工食材（{usedInIntermediates.length}）</h2>
       <div class="chips">
         {usedInIntermediates.map((i) => (
           <a class="chip" href={`${base}/intermediates/${i.slug}/`}>
@@ -154,7 +154,7 @@ const { prev, next } = siblings(flatten(await intermediateGroups()), entry.slug)
     prev={prev && { href: `${base}/intermediates/${prev.slug}/`, name: prev.data.name, icon: prev.data.icon }}
     next={next && { href: `${base}/intermediates/${next.slug}/`, name: next.data.name, icon: next.data.icon }}
     indexHref={`${base}/intermediates/`}
-    indexLabel="加工素材図鑑の一覧へ"
+    indexLabel="加工食材図鑑の一覧へ"
   />
 </BaseLayout>
 

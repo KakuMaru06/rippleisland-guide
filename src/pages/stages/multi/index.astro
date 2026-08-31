@@ -37,7 +37,7 @@ const multiStages = await orderedMultiStages();
   )}
 
   {multiStages.length > 0 && (
-    <div class="grid">
+    <div class="grid card-grid">
       {multiStages.map((s, idx) => (
         <StageCard
           slug={s.slug}
@@ -84,9 +84,7 @@ const multiStages = await orderedMultiStages();
     margin: 0;
   }
   .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: var(--space-4);
+    --card-min: 200px;
   }
   .empty {
     color: var(--ink-soft);

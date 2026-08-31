@@ -2,7 +2,7 @@
 name: "コーヒー"
 icon: "☕"
 category: "ドリンク"
-difficulty: 1
+difficulty: 2
 ingredients:
   - item: "roasted-coffee-beans"
     amount: "1"

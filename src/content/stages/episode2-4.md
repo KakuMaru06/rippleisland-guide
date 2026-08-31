@@ -3,6 +3,7 @@ name: "とりとフクロウ"
 episode: 2
 stage: 4
 icon: "🏝️"
+difficulty: 5
 ingredients:
   - rice
   - flour

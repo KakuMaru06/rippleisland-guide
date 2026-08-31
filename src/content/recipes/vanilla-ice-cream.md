@@ -2,7 +2,7 @@
 name: "バニラアイスクリーム"
 icon: "🍦"
 category: "デザート・スイーツ"
-difficulty: 1
+difficulty: 2
 ingredients:
   - item: "ice-cream-base"
     amount: "1"

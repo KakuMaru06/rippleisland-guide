@@ -2,7 +2,7 @@
 name: "ヨーグルト"
 icon: "🥛"
 category: "デザート・スイーツ"
-difficulty: 1
+difficulty: 2
 ingredients:
   - item: "yogurt-jar"
     amount: "1"

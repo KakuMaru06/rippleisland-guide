@@ -3,6 +3,7 @@ name: "クッキング勝負！"
 episode: 2
 stage: 5
 icon: "🏝️"
+difficulty: 5
 ingredients:
   - tomato
   - onion

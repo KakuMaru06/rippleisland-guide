@@ -3,6 +3,7 @@ name: "レッツ！レストラン！"
 episode: 1
 stage: 6
 icon: "🏝️"
+difficulty: 1
 ingredients:
   - apple
   - buns

@@ -1,0 +1,265 @@
+---
+// トップページ専用の横断検索。
+// 「トマトを使う料理は？」のような最頻の用途に対し、いまはコレクションを選んでから
+// 各一覧の絞り込みに入る2ホップが要る。ここではビルド時に全6コレクションから
+// 検索インデックスを1本作り、トップから直接引けるようにする。
+//
+// href の生成は既存のヘルパーに必ず通す（ステージはストーリー/マルチでURLが違うため）。
+// 並び順も各一覧と揃えるため src/lib/order.ts の xxxGroups() 系をそのまま使う
+// （ここで sort をやり直さない＝CLAUDE.md の「各ページに sort を書かない」を横断検索にも適用）。
+import {
+  flatten,
+  ingredientGroups,
+  intermediateGroups,
+  orderedEquipment,
+  recipeGroups,
+  stageGroups,
+  orderedMultiStages,
+} from '../lib/order';
+import { stageHref } from '../lib/stages';
+import { base } from '../lib/paths';
+import { normalize } from '../lib/search-normalize';
+
+type IndexItem = {
+  name: string;
+  href: string;
+  /** 一覧名（食材／加工食材／置物／レシピ／ステージ／マルチ） */
+  collection: string;
+  icon: string;
+  /** 正規化済みの検索対象テキスト（名前・slug・カテゴリなどを連結） */
+  text: string;
+};
+
+function toItem(
+  name: string,
+  href: string,
+  collection: string,
+  icon: string,
+  extra: (string | undefined)[]
+): IndexItem {
+  return { name, href, collection, icon, text: normalize([name, ...extra].filter(Boolean).join(' ')) };
+}
+
+const items: IndexItem[] = [
+  ...flatten(await ingredientGroups()).map((e) =>
+    toItem(e.data.name, `${base}/ingredients/${e.slug}/`, '食材', e.data.icon, [e.data.category, e.slug])
+  ),
+  ...flatten(await intermediateGroups()).map((e) =>
+    toItem(e.data.name, `${base}/intermediates/${e.slug}/`, '加工食材', e.data.icon, [e.slug])
+  ),
+  ...(await orderedEquipment()).map((e) =>
+    toItem(e.data.name, `${base}/equipment/${e.slug}/`, '置物', e.data.icon, [
+      e.data.action,
+      e.data.actionEn,
+      e.slug,
+    ])
+  ),
+  ...flatten(await recipeGroups()).map((e) =>
+    toItem(e.data.name, `${base}/recipes/${e.slug}/`, 'レシピ', e.data.icon, [e.data.category, e.slug])
+  ),
+  ...flatten(await stageGroups()).map((e) => toItem(e.data.name, stageHref(e), 'ステージ', e.data.icon, [e.slug])),
+  ...(await orderedMultiStages()).map((e) => toItem(e.data.name, stageHref(e), 'マルチ', e.data.icon, [e.slug])),
+];
+---
+<div class="site-search" data-site-search>
+  <label class="search">
+    <span class="search-icon" aria-hidden="true">🔍</span>
+    <input
+      type="search"
+      data-site-search-input
+      placeholder="食材・料理・ステージをまとめて探す"
+      aria-label="食材・料理・ステージをまとめて探す"
+      autocomplete="off"
+      enterkeyhint="search"
+    />
+    <button type="button" class="clear" data-site-search-clear hidden aria-label="検索をやり直す">✕</button>
+  </label>
+
+  <p class="status" data-site-search-status role="status" aria-live="polite" hidden></p>
+  {/* 0件のときも件数行は出したままにする（下の render() のコメント参照）。
+      この箱は読み上げに乗せず、目で見る人向けの「次にどうするか」だけを書く */}
+  <p class="empty" data-site-search-empty hidden>
+    <span aria-hidden="true">🤔</span> ことばを短くするか、別の言い方を試してみてください。
+  </p>
+  <ul class="results" data-site-search-results hidden></ul>
+</div>
+
+<script type="application/json" data-site-search-index set:html={JSON.stringify(items)} is:inline />
+
+<script>
+  import { normalize } from '../lib/search-normalize';
+
+  type IndexItem = { name: string; href: string; collection: string; icon: string; text: string };
+
+  const root = document.querySelector<HTMLElement>('[data-site-search]');
+  if (root) {
+    const indexEl = document.querySelector<HTMLScriptElement>('[data-site-search-index]');
+    const items: IndexItem[] = indexEl ? JSON.parse(indexEl.textContent ?? '[]') : [];
+
+    const input = root.querySelector<HTMLInputElement>('[data-site-search-input]')!;
+    const clearBtn = root.querySelector<HTMLButtonElement>('[data-site-search-clear]')!;
+    const status = root.querySelector<HTMLElement>('[data-site-search-status]')!;
+    const empty = root.querySelector<HTMLElement>('[data-site-search-empty]')!;
+    const resultsEl = root.querySelector<HTMLUListElement>('[data-site-search-results]')!;
+
+    const MAX_RESULTS = 12;
+
+    function render() {
+      const q = normalize(input.value.trim());
+      clearBtn.hidden = q.length === 0;
+
+      // 空欄のときは結果もステータスも出さない。トップの主役は6タイルのままにする
+      // （非表示は hidden で高さ0にして、入力しても下のタイルがガタつかないようにする）
+      if (q.length === 0) {
+        status.hidden = true;
+        empty.hidden = true;
+        resultsEl.hidden = true;
+        resultsEl.innerHTML = '';
+        return;
+      }
+
+      const tokens = q.split(/\s+/).filter(Boolean);
+      const hits = items.filter((item) => tokens.every((t) => item.text.includes(t)));
+
+      if (hits.length === 0) {
+        // **0件でも件数行を出したままにする。** ここを hidden にすると
+        // role="status" の中身が読み上げに乗らず、スクリーンリーダーでは
+        // 「入力しても何も起きない」ように見える（FilterBar が「0件」を
+        // 件数行に出しているのと同じ理由）。目で見る人向けの言い換えの案内は
+        // 下の .empty が担うので、こちらは結果だけを短く言う
+        status.hidden = false;
+        status.textContent = '見つかりませんでした';
+        empty.hidden = false;
+        resultsEl.hidden = true;
+        resultsEl.innerHTML = '';
+        return;
+      }
+
+      empty.hidden = true;
+      status.hidden = false;
+      resultsEl.hidden = false;
+
+      const shown = hits.slice(0, MAX_RESULTS);
+      const rest = hits.length - shown.length;
+      status.textContent =
+        rest > 0 ? `${hits.length}件中${MAX_RESULTS}件を表示（ほかに${rest}件）` : `${hits.length}件見つかりました`;
+
+      resultsEl.innerHTML = '';
+      for (const item of shown) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = item.href;
+
+        const icon = document.createElement('span');
+        icon.className = 'result-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = item.icon;
+
+        const name = document.createElement('span');
+        name.className = 'result-name';
+        name.textContent = item.name;
+
+        const tag = document.createElement('span');
+        tag.className = 'role-tag';
+        tag.textContent = item.collection;
+
+        a.append(icon, name, tag);
+        li.appendChild(a);
+        resultsEl.appendChild(li);
+      }
+    }
+
+    input.addEventListener('input', render);
+    input.addEventListener('keydown', (e) => {
+      // 単一文字のショートカットにしないため、クリアは Escape のみ（FilterBar と同じ）
+      if (e.key === 'Escape' && input.value) {
+        e.preventDefault();
+        input.value = '';
+        render();
+      }
+    });
+    clearBtn.addEventListener('click', () => {
+      input.value = '';
+      render();
+      input.focus();
+    });
+  }
+</script>
+
+<style>
+  .site-search {
+    margin-bottom: var(--space-8);
+  }
+  .status {
+    margin: var(--space-2) 0 0;
+    font-family: var(--font-data);
+    font-size: var(--text-xs);
+    color: var(--ink-soft);
+  }
+  .empty {
+    margin: var(--space-3) 0 0;
+    padding: var(--space-3) var(--space-4);
+    background: var(--butter-soft);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    color: var(--butter-deep);
+  }
+
+  /* 結果リスト。タイルより軽い見え方にするため、影は最も浅い --lift-1 だけを使う。
+     中身（li / a / span）は render() が JS で createElement しており、Astro の
+     scoped CSS はビルド時にテンプレートへ書いた要素にしか属性を付けないため、
+     `.results a` のような子孫セレクタは動的要素に一切当たらない。
+     ここから下は :global() にして、実行時に足した要素にも届くようにする */
+  .results {
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    background: var(--white);
+    border: 2px solid var(--paper-line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--lift-1);
+  }
+  .results:empty {
+    display: none;
+  }
+  .results :global(li) {
+    border-bottom: 1px solid var(--paper-line);
+  }
+  .results :global(li:last-child) {
+    border-bottom: none;
+  }
+  .results :global(a) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    /* 縦の padding だけで 24px の当たり判定を確保する
+       （--space-3 は8px、行内容の高さと合わせて24px を超える） */
+    padding: var(--space-3) var(--space-4);
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .results :global(a:hover),
+  .results :global(a:focus-visible) {
+    background: var(--cream);
+  }
+  .results :global(.result-icon) {
+    font-size: var(--text-lg);
+    line-height: 1;
+    flex: none;
+  }
+  .results :global(.result-name) {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--text-md);
+    flex: 1;
+    min-width: 0;
+  }
+  .results :global(.role-tag) {
+    flex: none;
+    background: var(--cream);
+    color: var(--ink-soft);
+  }
+</style>

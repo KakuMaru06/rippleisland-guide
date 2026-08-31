@@ -3,6 +3,7 @@ name: "クッキングトーナメント準決勝"
 episode: 1
 stage: 8
 icon: "🏝️"
+difficulty: 3
 ingredients:
   - strawberry
   - lemon

@@ -11,16 +11,18 @@ const groups = await recipeGroups();
 ---
 <BaseLayout title="レシピ帳" description="リップルアイランドのレシピ一覧">
   <PageHeader eyebrow="Recipes" title="レシピ帳" icon="📖" accent="coral">
-    <p class="lead">お客さんに提供する料理のレシピを種類ごとにまとめています。●の数はおおまかな難易度（3段階）の目安です。</p>
+    <p class="lead">お客さんに提供する料理のレシピを種類ごとにまとめています。●の数はおおまかな難易度（5段階）の目安です。</p>
   </PageHeader>
 
   <FilterBar
     placeholder="料理名で探す（例: ハンバーガー / burger）"
     total={groups.reduce((n, g) => n + g.items.length, 0)}
     facets={[
-      { key: '1', label: '●○○', srLabel: '難易度 1 / 3' },
-      { key: '2', label: '●●○', srLabel: '難易度 2 / 3' },
-      { key: '3', label: '●●●', srLabel: '難易度 3 / 3' },
+      { key: '1', label: '●○○○○', srLabel: '難易度 1 / 5' },
+      { key: '2', label: '●●○○○', srLabel: '難易度 2 / 5' },
+      { key: '3', label: '●●●○○', srLabel: '難易度 3 / 5' },
+      { key: '4', label: '●●●●○', srLabel: '難易度 4 / 5' },
+      { key: '5', label: '●●●●●', srLabel: '難易度 5 / 5' },
     ]}
     facetLabel="難易度で絞り込む"
   />
@@ -32,7 +34,7 @@ const groups = await recipeGroups();
         <span><Icon icon={group.icon} /> {group.label}</span>
         <span class="group-count" data-filter-count>{group.items.length}</span>
       </h2>
-      <div class="grid">
+      <div class="grid card-grid">
         {group.items.map((r, idx) => (
           <RecipeCard
             slug={r.slug}
@@ -55,8 +57,7 @@ const groups = await recipeGroups();
     margin-bottom: var(--space-8);
   }
   .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: var(--space-5) var(--space-5);
+    --card-min: 220px;
+    --card-gap: var(--space-5);
   }
 </style>

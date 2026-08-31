@@ -2,7 +2,7 @@
 name: "いちごアイスクリーム"
 icon: "🍨"
 category: "デザート・スイーツ"
-difficulty: 1
+difficulty: 2
 ingredients:
   - item: "strawberry-ice-base"
     amount: "1"

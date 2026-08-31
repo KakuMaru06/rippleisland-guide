@@ -2,7 +2,7 @@
 name: "じゃがいもスープ"
 icon: "🍲"
 category: "スープ"
-difficulty: 1
+difficulty: 2
 ingredients:
   - item: "cut-onion"
     amount: "1"

@@ -3,6 +3,7 @@ name: "クッキングトーナメント予選"
 episode: 1
 stage: 7
 icon: "🏝️"
+difficulty: 2
 ingredients:
   - potato
 recipes:

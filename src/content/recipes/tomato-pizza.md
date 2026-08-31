@@ -2,7 +2,7 @@
 name: "トマトのピザ"
 icon: "🍕"
 category: "主食・軽食"
-difficulty: 1
+difficulty: 3
 ingredients:
   - item: "cut-tomato"
     amount: "1"

@@ -2,7 +2,7 @@
 name: "プリン"
 icon: "🍮"
 category: "デザート・スイーツ"
-difficulty: 1
+difficulty: 2
 ingredients:
   - item: "pudding-mixture"
     amount: "1"

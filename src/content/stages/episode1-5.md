@@ -3,6 +3,7 @@ name: "きのこピザをごちそうしよう"
 episode: 1
 stage: 5
 icon: "🏝️"
+difficulty: 1
 ingredients:
   - tomato
   - cheese

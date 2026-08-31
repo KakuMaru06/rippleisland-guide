@@ -3,6 +3,7 @@ name: "対決アルマジロ"
 episode: "5-1"
 stage: 4
 icon: "🏝️"
+difficulty: 3
 ingredients:
   - squid
   - chili-pepper

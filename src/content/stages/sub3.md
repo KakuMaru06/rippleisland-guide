@@ -3,6 +3,7 @@ name: "ココアパーティー"
 episode: "sub"
 stage: 3
 icon: "🏝️"
+difficulty: 3
 ingredients:
   - milk
   - cacao

@@ -3,6 +3,7 @@ name: "いたちのごちそう"
 episode: 3
 stage: 1
 icon: "🏝️"
+difficulty: 3
 ingredients:
   - milk
   - meat

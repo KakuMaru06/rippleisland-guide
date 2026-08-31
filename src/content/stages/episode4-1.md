@@ -3,6 +3,7 @@ name: "びしょくかの好きなもの"
 episode: 4
 stage: 1
 icon: "🏝️"
+difficulty: 3
 ingredients:
   - milk
   - strawberry

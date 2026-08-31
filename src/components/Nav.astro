@@ -128,6 +128,12 @@ const activeHref = activeOverride ??
     strip.addEventListener('scroll', syncFade, { passive: true });
     new ResizeObserver(syncFade).observe(strip);
     syncFade();
+    // ResizeObserver が見ているのは strip 自身の箱なので、**箱の幅が変わらないまま
+    // 中身の幅だけ変わる**ケースを拾えない。和文のウェブフォント（--font-display）は
+    // 遅れて差し替わり、そのぶんリンク列は横に伸びるので、差し替え前に「はみ出していない」
+    // と判定していると、はみ出した後もフェードが出ないまま固まる。
+    // fonts.ready 後にもう一度測り直す（未対応ブラウザでは単に何も起きない）
+    document.fonts?.ready.then(syncFade);
 
     // 現在地が画面外にあると、そもそもその項目が無いように見える。
     // 開いた時点で中央に寄せる（ページ自体は動かさないよう scrollLeft を直接書く）
@@ -185,7 +191,9 @@ const activeHref = activeOverride ??
   /* スクロール中の圧縮状態。高さだけ縮めて文字サイズは変えない（読み位置が揺れないように） */
   .signboard.is-condensed {
     padding-top: var(--space-2);
-    box-shadow: 0 6px 14px rgba(59, 42, 32, 0.22);
+    /* サイト唯一のぼかし影。直値で持っていたので夜に効いていなかった
+       （暗い地に茶色の影）。--lift-float は light-dark() 済み */
+    box-shadow: var(--lift-float);
   }
   .signboard.is-condensed .signboard-inner {
     padding-top: var(--space-1);
@@ -216,7 +224,9 @@ const activeHref = activeOverride ??
       var(--wood-stripe) 0 22px,
       transparent 22px 40px
     );
-    opacity: 0.6;
+    /* 板は「斜めウィーブ＋縦グラデ＋このストライプ」の3層。
+       ストライプを弱めて、木が1つの素材として読めるようにしている */
+    opacity: 0.45;
   }
   .signboard-inner {
     display: flex;
@@ -245,7 +255,8 @@ const activeHref = activeOverride ??
   }
   .brand-icon {
     font-size: 1.8rem;
-    filter: drop-shadow(0 2px 0 rgba(0,0,0,0.25));
+    /* 影は右下（光源は左上）。カードの --lift-* と向きを揃える */
+    filter: drop-shadow(1px 2px 0 rgba(0,0,0,0.25));
     /* 島アイコンは潰さない。縮むのは文字側だけ */
     flex: none;
   }
@@ -264,8 +275,9 @@ const activeHref = activeOverride ??
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /* 「カイルとキャルのレストラン」＝和文なので --font-data を使わない。
+     刻印らしさは下の letter-spacing が担う（global.css の注記） */
   .brand-sub {
-    font-family: var(--font-data);
     font-size: var(--text-2xs);
     color: var(--wood-text-soft);
     letter-spacing: 0.03em;
@@ -398,6 +410,34 @@ const activeHref = activeOverride ??
       flex: none;
       font-size: var(--text-sm);
       padding: var(--space-2) var(--space-3);
+    }
+  }
+
+  /* **マウスのときだけスクロールバーを出す。**
+     端のフェードは「まだ続く」と言うだけで、掴めるものが無い。指なら払えばよいが、
+     マウスに残る手段はホイールだけで、しかもバーが見えないので気づけない
+     （キーボードは Tab でフォーカスが画面外の項目に移ると勝手にスクロールインするので無事）。
+     横スクロールになるのは 1039px 以下＝1920px の画面でウィンドウを半分にした幅も入るので、
+     スマホ専用の帯ではない。
+     切り分けは幅ではなく `pointer: fine`（＝細かく指せる装置＝マウス／トラックパッド）で行う。
+     タッチ環境は今までどおりバー無しのまま＝スマホの見た目は変わらない */
+  @media (max-width: 1039px) and (pointer: fine) {
+    .links {
+      scrollbar-width: thin;
+      /* 板の上に乗るので、つまみは板の上の文字と同じ系統の色にする（--cream は夜に消える） */
+      scrollbar-color: var(--wood-text-soft) transparent;
+    }
+    /* scrollbar-width 未対応のブラウザ向け。上の 1行目が効く環境ではこちらは無視される */
+    .links::-webkit-scrollbar {
+      display: block;
+      height: 6px;
+    }
+    .links::-webkit-scrollbar-thumb {
+      background: var(--wood-text-soft);
+      border-radius: var(--radius-pill);
+    }
+    .links::-webkit-scrollbar-track {
+      background: transparent;
     }
   }
 </style>

@@ -42,11 +42,26 @@
   for (const btn of document.querySelectorAll('[data-theme-toggle]')) {
     btn.addEventListener('click', () => {
       const next = ORDER[(ORDER.indexOf(read() as (typeof ORDER)[number]) + 1) % ORDER.length];
+
+      /* 切り替えの1フレームだけ transition を止める。理由は2つ:
+         1. 昼夜の切り替えで全要素の色がクロスフェードすると、切り替わりが鈍く見える
+         2. **transition の対象になっているプロパティは light-dark() が再解決されない。**
+            色そのものではなく color-scheme だけが変わるとき、値のトークン列は前後で
+            同一なので、ブラウザが「変化なし」と見なしてキャッシュした色を出し続ける。
+            カードの box-shadow が transition 対象なので、これが無いと影だけ
+            前のテーマの色で取り残される（枠線や文字はちゃんと変わるので気づきにくい）
+         いったん transition を外すと通常のプロパティとして解決し直され、
+         下の強制リフローで確定する */
+      root.classList.add('theme-switching');
+
       if (next === 'system') {
         delete root.dataset.theme;
       } else {
         root.dataset.theme = next;
       }
+
+      void root.offsetWidth; // 新しい色でスタイルを確定させてから transition を戻す
+      requestAnimationFrame(() => root.classList.remove('theme-switching'));
       try {
         next === 'system' ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, next);
       } catch {

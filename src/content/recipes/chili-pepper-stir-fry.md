@@ -2,7 +2,7 @@
 name: "唐辛子炒め"
 icon: "🌶️"
 category: "おかず・メイン"
-difficulty: 1
+difficulty: 2
 ingredients:
   - item: "squid-fillet"
     amount: "1"

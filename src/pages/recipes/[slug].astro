@@ -22,7 +22,7 @@ const { entry } = Astro.props;
 const { Content } = await entry.render();
 const { name, icon, difficulty, ingredients, tips, combineOnly } = entry.data;
 // レシピは3段階。ステージの★5段階と混同されないよう●で表す（global.css の .level）
-const level = '●'.repeat(difficulty) + '○'.repeat(3 - difficulty);
+const level = '●'.repeat(difficulty) + '○'.repeat(5 - difficulty);
 
 // 材料の詳細。素材・加工食材・料理のどれでも参照できる
 const resolvedIngredients = await resolveMaterialList(ingredients, `レシピ:${name}`);
@@ -51,9 +51,9 @@ const { prev, next } = siblings(flatten(await recipeGroups()), entry.slug);
         {/* マーカーは h1 ではなく中の span に敷く。h1 のままだと折り返したとき
             ブロック全体が1本の帯になるので、行ごとに引き直せる inline 要素が要る */}
         <h1><span class="marked">{name}</span></h1>
-        {/* 「難易度 1 / 3」は .level-note に文字で出ているので、粒は装飾扱いにして二重読みを避ける。
+        {/* 「難易度 1 / 5」は .level-note に文字で出ているので、粒は装飾扱いにして二重読みを避ける。
             p に aria-label を付けると、逆にその文字の方が読まれなくなる */}
-        <p class="level"><span aria-hidden="true">{level}</span> <span class="level-note">難易度 {difficulty} / 3</span></p>
+        <p class="level"><span aria-hidden="true">{level}</span> <span class="level-note">難易度 {difficulty} / 5</span></p>
       </div>
     </div>
     {entry.data.description && <p class="desc">{entry.data.description}</p>}
@@ -221,7 +221,8 @@ const { prev, next } = siblings(flatten(await recipeGroups()), entry.slug);
   }
   .material-tag:hover { background: var(--white); }
   .material-tag .kind {
-    font-family: var(--font-data);
+    /* 和文を含むラベル。--font-data（等幅）は 12px の和文が潰れるので使わない
+       ＝global.css の注記。font-family は書かず --font-body の継承に任せる */
     font-size: var(--text-2xs);
     color: var(--ink-soft);
     background: var(--paper-line);

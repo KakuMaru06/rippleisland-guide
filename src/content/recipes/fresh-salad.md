@@ -2,7 +2,7 @@
 name: "フレッシュサラダ"
 icon: "🥗"
 category: "サラダ"
-difficulty: 1
+difficulty: 2
 ingredients:
   - item: "cut-cucumber"
     amount: "1"

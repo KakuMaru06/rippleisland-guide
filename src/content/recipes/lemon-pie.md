@@ -2,7 +2,7 @@
 name: "レモンパイ"
 icon: "🥧"
 category: "デザート・スイーツ"
-difficulty: 1
+difficulty: 3
 ingredients:
   - item: "pie-dough"
     amount: "1"

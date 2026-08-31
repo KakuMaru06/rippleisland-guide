@@ -199,7 +199,8 @@ const { prev, next } = siblings(flatten(await intermediateGroups()), entry.slug)
   }
   .chip-amount,
   .chip-steps {
-    font-family: var(--font-data);
+    /* 和文を含むラベル。--font-data（等幅）は 12px の和文が潰れるので使わない
+       ＝global.css の注記。font-family は書かず --font-body の継承に任せる */
     font-size: var(--text-2xs);
     color: var(--ink-soft);
     background: var(--paper-line);

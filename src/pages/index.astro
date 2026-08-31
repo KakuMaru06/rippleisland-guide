@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteSearch from '../components/SiteSearch.astro';
 import { getCollection } from 'astro:content';
 import { base } from '../lib/paths';
 import { isMultiStage } from '../lib/stages';
@@ -79,6 +80,8 @@ const sections = [
     </p>
   </section>
 
+  <SiteSearch />
+
   <nav class="index-grid" aria-label="このサイトの目次">
     {sections.map((s, idx) => (
       <a class={`tile accent-${s.accent} stagger-item`} style={`--i: ${idx}`} href={s.href}>
@@ -126,6 +129,11 @@ const sections = [
   }
 
   /* トップをサイトマップとして使えるよう、ナビと同じ6つを件数つきのタイルで並べる */
+  /* **ここは `.card-grid`（最低2列）を使わない唯一の一覧。**
+     タイルは「アイコン＋名前＋説明文＋件数」を横に組んだ帯なので、
+     幅を半分（162px）にすると説明文が1行1文字近くまで折れ、
+     タイル1枚が 700px を超えてページがかえって長くなる（実測 1,817px → 3,190px）。
+     カードと違って6枚しかなく、1列でも縦に伸びないので、素直に幅で畳む */
   .index-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -142,12 +150,12 @@ const sections = [
     border-left: 8px solid var(--accent);
     border-radius: var(--radius-lg);
     padding: var(--space-4) var(--space-5);
-    box-shadow: 0 4px 0 var(--shadow);
+    box-shadow: var(--lift-1);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
   .tile:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 0 var(--shadow);
+    box-shadow: var(--lift-2);
   }
   .accent-coral { --accent: var(--coral); }
   .accent-leaf { --accent: var(--leaf); }

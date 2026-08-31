@@ -43,6 +43,12 @@
   --white: light-dark(#ffffff, #2f2620);        /* カード・box の面 */
   --paper-grid: rgba(59, 42, 32, 0.05);
   --paper-grid: light-dark(rgba(59, 42, 32, 0.05), rgba(255, 255, 255, 0.05));
+  --paper-dot: rgba(59, 42, 32, 0.07);
+  --paper-dot: light-dark(rgba(59, 42, 32, 0.07), rgba(255, 255, 255, 0.05));
+  /* 地のドット。もとは --paper-line（カードの枠と同じ値）をそのまま点にしていたので、
+     地の点と前景の枠が同じ濃さで並び、一覧で枠線がざわついて見えていた。
+     **地は前景より必ず薄く。** 枠と同じトークンを地に流用しないこと。
+     夜が昼より薄いのは、明るい点を暗い地に置くほうが同じ不透明度でも強く出るため */
   /* 方眼の線。面の上に重ねるので不透明色ではなく半透明で持つ（--white を変えても追従する）。
      「線が出たり消えたりする」と見えることがあるが、原因はモニタのシャープネス補正で、
      1px の線が勝手に強調されている（効き具合が周囲の明るさで変わるので明滅して見える）。
@@ -52,6 +58,9 @@
   /* 蛍光マーカーの一筆。文字の裏に敷くので --ink とのコントラストを落とさない濃さに留める */
   --shadow: rgba(59, 42, 32, 0.14);
   --shadow: light-dark(rgba(59, 42, 32, 0.14), rgba(0, 0, 0, 0.55));
+  --shadow-cast: rgba(59, 42, 32, 0.22);
+  --shadow-cast: light-dark(rgba(59, 42, 32, 0.22), rgba(0, 0, 0, 0.6));
+  /* ぼかしの入る唯一の影（sticky 看板が浮いたとき）。ハードシャドウの --shadow より濃い */
 
   /* ---- ink シェード: 淡色背景の上に小さい字を置くとき用 ----
      役割色そのままだと WCAG AA(4.5:1) に届かないので、文字だけこのシェードを使う。
@@ -118,7 +127,9 @@
   --butter-darkest: #4a2e00;                    /* 黄色い面の上に乗る文字。夜も暗いまま */
 
   /* ---- タイポスケール: 26種類あった font-size をこの10段に丸める ---- */
-  --text-2xs: 0.72rem;   /* バッジ・注釈 */
+  /* 最小段は 12px ちょうど。**和文の実用下限が 12px** なので、ここから下げないこと
+     （0.72rem = 11.52px だった。漢字の内側の画が潰れて読めなくなる） */
+  --text-2xs: 0.75rem;   /* バッジ・注釈 */
   --text-xs: 0.8rem;     /* データ表記・メタ */
   --text-sm: 0.86rem;    /* 補足文・チップ */
   --text-md: 0.95rem;    /* カード内本文・box の見出し */
@@ -141,6 +152,17 @@
   --space-10: 40px;
   --space-12: 48px;
 
+  /* ---- 影（＝光源の定義） ----
+     **光源は「左上」の1つだけ。x/y ≒ 0.55 の比を全段で守っている。**
+     板が浮いている高さ＝y の値で、x はそのぶん右へずれる分。
+     以前は 0 6px（真上）と 3px 4px（左上）が混在していて、
+     一覧に十数枚並んだとき「別々に作った絵の寄せ集め」に見える原因になっていた。
+     **各コンポーネントに box-shadow の数値を直接書かないこと。** 光源が増える */
+  --lift-1: 2px 4px 0 var(--shadow);  /* 帯・チップ・小さい板 */
+  --lift-2: 3px 6px 0 var(--shadow);  /* カードの既定 */
+  --lift-3: 5px 9px 0 var(--shadow);  /* hover で持ち上がった状態 */
+  --lift-float: 3px 8px 16px var(--shadow-cast); /* 唯一のぼかし影。sticky 看板専用 */
+
   /* ---- 角丸 ---- */
   --radius-xs: 4px;
   --radius-sm: 6px;      /* 伝票（レシピカード）。紙らしさを出す意図的な小ささ */
@@ -151,6 +173,12 @@
 
   --font-display: 'M PLUS Rounded 1c', sans-serif;
   --font-body: 'Zen Kaku Gothic New', sans-serif;
+  /* **--font-data は英数字・記号の文字列にだけ使う。**
+     等幅の和文は字面が詰まるぶん小さい段（--text-2xs = 12px）で潰れるので、
+     和文を含むラベル（「切る」「全3フェーズ」「2個」など）は
+     font-family を書かず --font-body の継承に任せる。
+     --text-xs 以上（12.8px〜）の和文は等幅のままでも保つので、既存はそのまま。
+     データらしさは letter-spacing と色で出す（面を変えない） */
   --font-data: 'M PLUS 1 Code', monospace;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
@@ -212,6 +240,17 @@ html {
   animation-delay: calc(var(--i, 0) * 40ms);
 }
 
+/* 昼夜を切り替えている1フレームだけ、全要素の transition / animation を止める。
+   ThemeToggle.astro が付け外しする。狙いは「色がクロスフェードしない」ことと、
+   **transition 対象のプロパティで light-dark() が再解決されない件の回避**
+   （詳しい理由は ThemeToggle.astro のコメント）。
+   :root に付くので、詳細度で確実に勝てるよう !important を使う */
+:root.theme-switching *,
+:root.theme-switching *::before,
+:root.theme-switching *::after {
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -226,8 +265,10 @@ body {
   margin: 0;
   background: var(--cream);
   background-image:
-    radial-gradient(var(--paper-line) 1px, transparent 1px);
-  background-size: 22px 22px;
+    radial-gradient(var(--paper-dot) 1px, transparent 1px);
+  /* ピッチはレシピ詳細のノート面（--grid-pitch: 24px）と揃えてある。
+     地のモジュールが1つになるので、紙が何種類も混ざって見えない */
+  background-size: 24px 24px;
   color: var(--ink);
   font-family: var(--font-body);
   line-height: 1.7;
@@ -282,7 +323,7 @@ main:focus {
   text-decoration: none;
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
-  box-shadow: 0 4px 0 var(--shadow);
+  box-shadow: var(--lift-1);
   transition: transform 0.15s var(--ease-out);
 }
 .skip-link:focus {
@@ -311,6 +352,50 @@ main:focus {
    もとは一覧・詳細の各ファイルに同じ実装がコピーされていたもの。
    ここを直せば全ページに効く。個別に変えたいときは各 .astro の
    scoped style で上書きできる（Astro の scoped は属性セレクタ分だけ強い） */
+
+/* 一覧のカードの並び。**「入るだけ並べる → 最低2列 → 細くなりすぎるなら1列に戻す」の3段。**
+   使う側は `--card-min`（ふつうの幅で1枚に与えたい最小幅）だけ渡す。
+   すきまを変えたいときだけ `--card-gap`（列方向）/ `--card-row-gap`（行方向）を足す。
+
+   式の読み方（内側から）:
+   - `(100% - gap) / 2` … コンテナのちょうど半分＝2列に踏みとどまる幅
+   - `max(--card-floor, 半分)` … 半分が下限を割ったら、下限のほうを採る
+   - `min(--card-min, …)` … 広い画面では --card-min が勝つ＝素の auto-fill と同じ挙動
+
+   下限を割ると列の下限が --card-floor に固定され、それが2枚入らないので自然に1列へ落ちる
+   （1fr が効くので横スクロールにはならない）。
+
+   2列で踏みとどまる理由: 一覧は「目当ての1件を探して走査する」ページなので、早々に
+   1列に落ちると縦に伸びてスキャンできなくなる。実測（390px 幅）で レシピ一覧は
+   11,541px → 7,113px、ステージ一覧のグリッドは 1,706px → 1,124px に縮む。
+
+   **それでも 320px 付近で1列に戻すのは、そこが「400%ズームの幅」だから**（WCAG 1.4.10）。
+   文字を大きくした利用者に、細く潰れたカードや横スクロールを踏ませないための逃げ道。
+   **ここを横スクロールで解決しないこと。** 1.4.10 が禁じているのがまさにそれ。
+   **`--card-gap` を上書きするときは gap プロパティではなくこの変数を変えること**
+   （列の下限の計算に同じ値を使っているので、ずれると2列に収まらなくなる）。
+
+   **中身が「説明文の帯」のものには使わないこと。** 幅を半分にすると文が1行1文字近くまで
+   折れて、かえって縦に伸びる。トップの `.index-grid` がその例で、あそこだけ素の
+   auto-fit のままにしてある（理由は index.astro のコメント） */
+.card-grid {
+  --card-gap: var(--space-4);
+  --card-row-gap: var(--card-gap);
+  /* これ以上細くするくらいなら1列に戻す、という下限。--card-min とは別物 */
+  --card-floor: 150px;
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(
+      min(
+        var(--card-min, 200px),
+        max(var(--card-floor), (100% - var(--card-gap)) / 2)
+      ),
+      1fr
+    )
+  );
+  gap: var(--card-row-gap) var(--card-gap);
+}
 
 /* ページ冒頭のリード文 */
 .lead {
@@ -359,7 +444,7 @@ main:focus {
    ローカル変数（--tape-w / --tape-h / --tape-rot）で上書きする */
 .tape {
   position: absolute;
-  top: -0px;
+  top: 0;
   left: -16px;
   width: var(--tape-w, 56px);
   height: var(--tape-h, 22px);
@@ -380,23 +465,25 @@ main:focus {
   gap: var(--space-1);
   text-decoration: none;
   color: var(--ink);
-  /* 胴の丸み: 左右の端だけわずかに暗くして円筒の陰影を安く出す。中央は文字が乗るので --white のまま
+  /* 胴の丸み。**光源は左上（--lift-* と同じ）**なので、陰は右側にだけ置く。
+     もとは左右対称に暗くしていたが、それだと無方向の拡散光になり、
+     左に置いた .jar-shine（＝左からの光）とも、右下に落ちる影とも辻褄が合わなかった。
      角度は 90deg（真横＝陰が垂直）。斜めにすると瓶が傾いて見えるので傾けない */
   background:
     linear-gradient(90deg,
-      var(--glass-shade) 0%, transparent 34%,
-      transparent 74%, var(--glass-shade) 100%),
+      transparent 0 58%,
+      var(--glass-shade) 100%),
     var(--white);
   border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xl) var(--radius-xl);
   /* 上は蓋が胴に 10px 食い込む分を見込んで1段大きい値にしている */
   padding: var(--space-7) var(--space-4) var(--space-4);
-  box-shadow: 0 6px 0 var(--shadow);
+  box-shadow: var(--lift-2);
   border: 2px solid var(--paper-line);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .jar:hover {
   transform: translateY(-3px);
-  box-shadow: 0 9px 0 var(--shadow);
+  box-shadow: var(--lift-3);
 }
 /* 蓋は胴と同じ幅・厚めにするほど瓶に見える（実機で調整した値）。
    width は padding box 基準なので枠の 2px 分だけ左右にはみ出させて胴と面を揃える */
@@ -428,7 +515,7 @@ main:focus {
 .jar-shine {
   position: absolute;
   top: 15%;
-  /* 胴の陰（左端から 34% で消える）の内側に置かないと、昼は白地に白のスジで見えなくなる */
+  /* 光源側（左）。胴の陰は 58% から右にしか無いので、ここは常に明るい面の上に乗る */
   left: 5%;
   width: 7px;
   height: 35%;
@@ -456,6 +543,68 @@ main:focus {
 a.chip:hover {
   transform: translateY(-1px);
   background: var(--white);
+}
+
+/* 検索欄（FilterBar の絞り込み欄・トップの SiteSearch 横断検索の2箇所で使う共通実装）。
+   使う側は幅の取り方だけ差分で渡す（FilterBar は flex:1 でバー内いっぱいに伸ばす、
+   SiteSearch は単体なので渡さず既定のまま） */
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--cream);
+  /* 入力欄・ボタンの輪郭は WCAG 1.4.11 で 3:1 が要る。
+     --paper-line は白い帯の上で 1.4:1 しかなく、枠があること自体が見えない。
+     カードの枠（装飾）と違ってここは操作できる部品の境界なので --pantry(4.5:1) にする */
+  border: 2px solid var(--pantry);
+  border-radius: var(--radius-pill);
+}
+.search:focus-within {
+  border-color: var(--sea);
+}
+.search-icon {
+  font-size: var(--text-md);
+  line-height: 1;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  color: var(--ink);
+  /* :focus-within で枠を光らせるのでリング自体は出さない */
+  outline: none;
+  /* Safari の検索欄の見た目を打ち消す */
+  -webkit-appearance: none;
+  appearance: none;
+}
+.search input::placeholder {
+  /* opacity を掛けるとクリーム地の上で 3.1:1 まで落ちる。--ink-soft そのままで 5.1:1 */
+  color: var(--ink-soft);
+  opacity: 1;
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+.clear {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper-line);
+  color: var(--ink);
+  font-size: var(--text-2xs);
+  cursor: pointer;
+}
+.clear:hover {
+  background: var(--butter);
 }
 
 /* 一覧のグループ見出し */
@@ -533,6 +682,9 @@ a.chip:hover {
   font-family: var(--font-data);
   letter-spacing: 2px;
   color: var(--butter-ink);
+  /* ★★★☆☆ は1つの目盛りなので途中で折らない（.level と揃える）。
+     狭いカードの中で flex に入れられたとき、これが無いと縦1列に潰れる */
+  white-space: nowrap;
 }
 .level {
   font-family: var(--font-data);

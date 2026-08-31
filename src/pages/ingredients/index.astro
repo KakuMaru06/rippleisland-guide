@@ -43,7 +43,7 @@ const categories = [...categoryCounts.entries()]
         <span><Icon icon={g.icon} /> {g.label}</span>
         <span class="group-count" data-filter-count>{g.items.length}</span>
       </h2>
-      <div class="grid">
+      <div class="grid card-grid">
         {g.items.map((i, idx) => (
           <IngredientCard
             slug={i.slug}
@@ -65,9 +65,11 @@ const categories = [...categoryCounts.entries()]
   .treasure-title { color: var(--sea-ink); }
   .pantry-title { color: var(--pantry-ink); }
   .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    /* 行間は蓋が上にはみ出す 10px 分を足して広めに（加工食材の一覧と同じ値にする） */
-    gap: var(--space-6) var(--space-4);
+    --card-min: 150px;
+    /* 瓶はアイコン＋名前だけのコンパクトなカードなので、既定の下限(150px)だと
+       320px で早々に1列へ落ちて横に間延びする。ここだけ下限を下げて2列を保つ */
+    --card-floor: 120px;
+    /* 行間は蓋が上にはみ出す 10px 分を足して広めに（加工食材 の一覧と同じ値にする） */
+    --card-row-gap: var(--space-6);
   }
 </style>

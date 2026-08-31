@@ -48,7 +48,7 @@ const recipes = defineCollection({
     icon: z.string().default('🍳'),
     category: z.string().optional(), // 例: スープ, デザート・スイーツ（一覧のグループ分けに使用）
     description: z.string().optional(),
-    difficulty: z.number().min(1).max(3).default(1), // 1〜3（★の数）
+    difficulty: z.number().min(1).max(5).default(1), // 1〜5（●の数）
     ingredients: z.array(
       z.object({
         item: materialSlug, // 素材・加工食材・料理のいずれかの slug

@@ -2,7 +2,7 @@
 name: "フレッシュバーガー"
 icon: "🍔"
 category: "主食・軽食"
-difficulty: 1
+difficulty: 2
 ingredients:
   - item: "buns"
     amount: "1"

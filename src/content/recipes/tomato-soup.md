@@ -1,16 +1,15 @@
 ---
 name: "トマトスープ"
 icon: "🍲"
-description: "序盤から作れる基本のスープ。"
-difficulty: 1
 category: "スープ"
+difficulty: 2
 ingredients:
-  - item: "tomato"
-    amount: "2個"
-  - item: "carrot"
-    amount: "1個"
+  - item: "cut-tomato"
+    amount: "1"
+  - item: "cut-onion"
+    amount: "1"
+  - item: "water"
+    amount: "1"
 equipment:
-  - cutting-board
   - pot
-tips: "序盤の注文に多いので、畑をこまめに回して食材を切らさないようにしよう。"
 ---

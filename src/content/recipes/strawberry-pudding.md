@@ -2,7 +2,7 @@
 name: "いちごプリン"
 icon: "🍮"
 category: "デザート・スイーツ"
-difficulty: 1
+difficulty: 2
 ingredients:
   - item: "strawberry-pudding-mixture"
     amount: "1"

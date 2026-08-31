@@ -2,7 +2,7 @@
 name: "トマトスクランブルエッグ"
 icon: "🍳"
 category: "おかず・メイン"
-difficulty: 1
+difficulty: 3
 ingredients:
   - item: "egg-mixture"
     amount: "1"

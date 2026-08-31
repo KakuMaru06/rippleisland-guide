@@ -2,7 +2,7 @@
 name: "ブルーベリーヨーグルト"
 icon: "🫐"
 category: "デザート・スイーツ"
-difficulty: 1
+difficulty: 3
 ingredients:
   - item: "blueberry"
     amount: "1"

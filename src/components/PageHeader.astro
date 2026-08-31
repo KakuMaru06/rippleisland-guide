@@ -58,7 +58,7 @@ const { eyebrow, title, icon, accent = 'coral' } = Astro.props;
     /* 飛び出したタブが上の要素に被らないよう、その分だけ下げる。
        流し込みの eyebrow 1行が無くなった分とほぼ相殺される */
     margin: var(--tab-rise) 0 var(--space-6);
-    box-shadow: 0 4px 0 var(--shadow);
+    box-shadow: var(--lift-1);
   }
   /* --accent=罫線とタブの頭 / --accent-soft=とじしろとタブの地 /
      --accent-ink=淡色の上に乗る小さい字（役割色のままだと AA に届かない） */
@@ -89,8 +89,12 @@ const { eyebrow, title, icon, accent = 'coral' } = Astro.props;
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    /* 看板より一段強い見出し。狭い画面では縮める */
-    font-size: clamp(1.5rem, 5vw, 2.1rem);
+    /* 看板より一段強い見出し。狭い画面では縮める。
+       最小値は 1.7rem（390px で 27.2px）。1.5rem だと 390px で h1(24px) と
+       .group-title(20.8px) の差が1.15倍しかなく、ページ見出しがセクション見出しに
+       埋もれて見えた。1.7rem なら .group-title 比 1.31倍・カード名比 1.37倍になり、
+       h1 → グループ見出し → カード名 の3段がほぼ等比に戻る（デスクトップは元々1.62倍あり無関係） */
+    font-size: clamp(1.7rem, 5vw, 2.1rem);
     margin: var(--space-1) 0 0;
   }
   .page-head-icon {

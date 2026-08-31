@@ -2,7 +2,7 @@
 name: "にんじんのカプレーゼ"
 icon: "🥗"
 category: "サラダ"
-difficulty: 1
+difficulty: 3
 ingredients:
   - item: "cut-carrot"
     amount: "1"

@@ -2,7 +2,7 @@
 name: "フィッシュバーガー"
 icon: "🍔"
 category: "主食・軽食"
-difficulty: 1
+difficulty: 2
 ingredients:
   - item: "fish-meuniere"
     amount: "1"

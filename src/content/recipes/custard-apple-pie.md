@@ -2,7 +2,7 @@
 name: "アップルパイ"
 icon: "🥧"
 category: "デザート・スイーツ"
-difficulty: 1
+difficulty: 4
 ingredients:
   - item: "heated-egg-mixture"
     amount: "1"

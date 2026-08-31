@@ -64,11 +64,11 @@ const { prev, next, indexHref, indexLabel } = Astro.props;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
   a.side {
-    box-shadow: 0 3px 0 var(--shadow);
+    box-shadow: var(--lift-1);
   }
   a.side:hover {
     transform: translateY(-2px);
-    box-shadow: 0 5px 0 var(--shadow);
+    box-shadow: var(--lift-2);
   }
   /* 端では枠を出さない。grid の位置は保つので一覧リンクが真ん中からずれない */
   .empty {

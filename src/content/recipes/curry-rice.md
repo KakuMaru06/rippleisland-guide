@@ -2,7 +2,7 @@
 name: "カレーライス"
 icon: "🍛"
 category: "主食・軽食"
-difficulty: 1
+difficulty: 5
 ingredients:
   - item: "curry"
     amount: "1"

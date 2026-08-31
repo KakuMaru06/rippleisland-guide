@@ -36,6 +36,9 @@ const stageNo =
         ? `${episode}-${stage}`
         : `${episode}`;
 const stars = difficulty ? '★'.repeat(difficulty) + '☆'.repeat(5 - difficulty) : null;
+// 「5-2」のような英数字だけなら等幅（--font-data）で組んで番号らしさを出す。
+// 「マルチ」「サブ1」は和文を含むので本文フォントのまま（12px の等幅和文は潰れる）
+const stageNoIsLatin = /^[0-9A-Za-z-]+$/.test(stageNo);
 // FilterBar の検索対象。「5-2」のようなステージ番号でも引ける
 const filterText = [name, stageNo, `エピソード${episode}`, description, slug].filter(Boolean).join(' ');
 ---
@@ -50,13 +53,13 @@ const filterText = [name, stageNo, `エピソード${episode}`, description, slu
   <span class="tape" aria-hidden="true"></span>
   <div class="scrap-head">
     <span class="scrap-icon" aria-hidden="true">{icon}</span>
-    <span class="stage-no">{stageNo}</span>
+    <span class:list={['stage-no', { latin: stageNoIsLatin }]}>{stageNo}</span>
   </div>
   <h3 class="scrap-name">{name}</h3>
   {description && <p class="scrap-desc">{description}</p>}
   <div class="scrap-meta">
     {stars && <span class="stars" role="img" aria-label={`難易度 ${difficulty} / 5`}>{stars}</span>}
-    {phaseCount > 0 && <span class="phase-count"><span aria-hidden="true">🔁</span> 全{phaseCount}フェーズ</span>}
+    {phaseCount > 0 && <span class="phase-count"><span class="ico" aria-hidden="true">🔁</span>全{phaseCount}フェーズ</span>}
   </div>
 </a>
 
@@ -73,29 +76,51 @@ const filterText = [name, stageNo, `エピソード${episode}`, description, slu
     border: 2px solid var(--paper-line);
     border-radius: var(--radius-xs);
     padding: var(--space-6) var(--space-4) var(--space-4);
-    box-shadow: 3px 4px 0 var(--shadow);
+    box-shadow: var(--lift-2);
+    /* 回転の支点＝テープの中心。`.tape` は left:-16px / top:0 の 56×22 で、
+       自身の rotate は中心まわりなので中心は (-16+28, 0+11) = (12, 11)。
+       **`:hover` 側ではなくここに書く。** hover 側だけに置くと、カーソルを外した瞬間に
+       原点だけ中央へ戻り、transform がまだ戻りきっていないぶんカードが跳ねる */
+    transform-origin: 12px 11px;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
+  /* .ticket と同じ紙もの。ただし**左上をテープで留めてあるので、支点はテープ**（上の
+     transform-origin）。原点が既定の中央だと、テープごと紙全体が浮いて回る＝留まって
+     いない動きになる。テープを支点にすると「留めていない側だけが浮く」動きになり、
+     回転がテープと矛盾しない。**持ち上げ（translateY）を入れないのも同じ理由**で、
+     留めた隅は動けない。
+     角度は、いちばん遠い右下の隅（支点から 274px）が 3px ほど動く量 */
   .map-scrap:hover {
-    transform: translateY(-3px);
-    box-shadow: 4px 6px 0 var(--shadow);
+    transform: rotate(-0.7deg);
+    box-shadow: var(--lift-3);
   }
   .scrap-head {
     display: flex;
     align-items: center;
     gap: var(--space-2);
+    /* 入りきらないときは「行を折る」。既定の nowrap のままだと、代わりに各要素が
+       縮められ、中の文字が1行1文字の縦組みに潰れる（狭い画面で実際に起きた） */
+    flex-wrap: wrap;
   }
   .scrap-icon {
     font-size: var(--display-md);
     line-height: 1;
+    flex: none;
+  }
+  /* 等幅は英数字のときだけ（.latin）。判定はフロントマターの stageNoIsLatin */
+  .stage-no.latin {
+    font-family: var(--font-data);
   }
   .stage-no {
-    font-family: var(--font-data);
     font-size: var(--text-2xs);
     color: var(--ink-soft);
     background: var(--paper-line);
     border-radius: var(--radius-pill);
     padding: 2px var(--space-3);
+    /* 「5-1-5」はハイフンで改行できてしまうので、丸ごと1つとして扱う。
+       flex:none とセットで、縮められて分断されるのを防ぐ */
+    white-space: nowrap;
+    flex: none;
   }
   .scrap-name {
     font-family: var(--font-display);
@@ -113,18 +138,38 @@ const filterText = [name, stageNo, `エピソード${episode}`, description, slu
     align-items: center;
     gap: var(--space-2);
     margin-top: var(--space-1);
+    /* ★と「全3フェーズ」が横に並びきらないときは、粒として下へ送る。
+       nowrap のままだと両方が縮められ、「全3フェーズ」が縦1列に潰れる */
+    flex-wrap: wrap;
   }
+  /* 「全3フェーズ」＝和文なので --font-data を使わない（global.css の注記） */
   .phase-count {
-    font-family: var(--font-data);
     font-size: var(--text-2xs);
     color: var(--butter-deep);
     background: var(--butter-soft);
     border-radius: var(--radius-pill);
     padding: 2px var(--space-2);
+    /* バッジは割らない。1つの粒として扱う */
+    white-space: nowrap;
+    flex: none;
+    /* 絵文字と文字のすきま。もとは空白グリフ(約3.6px)だったので gap も近い値にする
+       （別要素にした分をここで戻す。CLAUDE.md の .chip / .role-tag と同じ注意） */
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
   }
+  /* 320px では2列にしたカードが 128px しかなく、絵文字のぶんだけバッジが枠からはみ出す。
+     文字（全Nフェーズ）は情報なので残し、装飾の絵文字だけ落とす */
+  @media (max-width: 360px) {
+    .phase-count .ico {
+      display: none;
+    }
+  }
+  /* white-space: nowrap は global.css の .stars 側に置いてある */
   .stars {
     font-family: var(--font-data);
     font-size: var(--text-xs);
     color: var(--butter-ink);
+    flex: none;
   }
 </style>

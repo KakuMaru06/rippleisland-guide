@@ -3,6 +3,7 @@ name: "ムスタハウス"
 episode: 1
 stage: 10
 icon: "🏝️"
+difficulty: 3
 ingredients:
   - fish
   - buns

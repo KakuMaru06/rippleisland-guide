@@ -2,7 +2,7 @@
 name: "たまごスープ"
 icon: "🍲"
 category: "スープ"
-difficulty: 1
+difficulty: 2
 ingredients:
   - item: "beaten-egg"
     amount: "1"

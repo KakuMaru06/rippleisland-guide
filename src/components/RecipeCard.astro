@@ -22,8 +22,8 @@ const {
   index = 0,
   filterExtra,
 } = Astro.props;
-// レシピは3段階。ステージの★5段階と混同されないよう●で表す（global.css の .level）
-const level = '●'.repeat(difficulty) + '○'.repeat(3 - difficulty);
+// レシピもステージと同じ5段階。尺度は同じでも粒は混ぜず、レシピは●で表す（global.css の .level）
+const level = '●'.repeat(difficulty) + '○'.repeat(5 - difficulty);
 // FilterBar の検索対象。説明文も含めるので材料名の一部でも当たることがある
 const filterText = [name, filterExtra, description, slug].filter(Boolean).join(' ');
 ---
@@ -40,7 +40,7 @@ const filterText = [name, filterExtra, description, slug].filter(Boolean).join('
     <span class="ticket-icon" aria-hidden="true">{icon}</span>
     <!-- role="img" が無いと、ただの span への aria-label は
          「名前を付けられない要素」への指定になり、読み上げは ●○○ の記号読みに落ちる -->
-    <span class="level" role="img" aria-label={`難易度 ${difficulty} / 3`}>{level}</span>
+    <span class="level" role="img" aria-label={`難易度 ${difficulty} / 5`}>{level}</span>
   </div>
   <h3 class="ticket-name">{name}</h3>
   {description && <p class="ticket-desc">{description}</p>}
@@ -57,12 +57,14 @@ const filterText = [name, filterExtra, description, slug].filter(Boolean).join('
     border: 2px dashed var(--paper-line);
     border-radius: var(--radius-xs);
     padding: var(--space-6) var(--space-5) var(--space-4);
-    box-shadow: 3px 4px 0 var(--shadow);
+    box-shadow: var(--lift-2);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
+  /* 紙もの（.ticket / .map-scrap）は持ち上がるときに少し回る。
+     瓶（.jar）と作業台（.worktop）は回らない＝素材ごとの手ざわりの差 */
   .ticket:hover {
     transform: rotate(-0.6deg) translateY(-2px);
-    box-shadow: 4px 6px 0 var(--shadow);
+    box-shadow: var(--lift-3);
   }
   .ticket-clip {
     position: absolute;
@@ -77,9 +79,16 @@ const filterText = [name, filterExtra, description, slug].filter(Boolean).join('
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--space-2);
+    /* 狭いカードで縮められて中身が縦組みに潰れるより、行を折る（.map-scrap と同じ） */
+    flex-wrap: wrap;
   }
   .ticket-icon {
     font-size: 1.7rem;
+    flex: none;
+  }
+  .ticket-head .level {
+    flex: none;
   }
   .ticket-name {
     margin: var(--space-2) 0 var(--space-2);

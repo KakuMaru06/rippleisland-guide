@@ -3,6 +3,7 @@ name: "きつねの里"
 episode: 2
 stage: 3
 icon: "🏝️"
+difficulty: 3
 ingredients:
   - fish
   - mushroom

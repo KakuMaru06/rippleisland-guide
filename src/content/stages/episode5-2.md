@@ -3,6 +3,7 @@ name: "タヌキとえんかい"
 episode: "5-1"
 stage: 2
 icon: "🏝️"
+difficulty: 3
 ingredients:
   - potato
   - onion

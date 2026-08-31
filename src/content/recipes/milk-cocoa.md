@@ -2,7 +2,7 @@
 name: "ミルクココア"
 icon: "☕"
 category: "ドリンク"
-difficulty: 1
+difficulty: 3
 ingredients:
   - item: "milk"
     amount: "1"

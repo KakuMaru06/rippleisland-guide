@@ -209,7 +209,8 @@ const { prev, next } = siblings(await orderedEquipment(), entry.slug);
     font-weight: 700;
   }
   .make-list .steps {
-    font-family: var(--font-data);
+    /* 和文を含むラベル。--font-data（等幅）は 12px の和文が潰れるので使わない
+       ＝global.css の注記。font-family は書かず --font-body の継承に任せる */
     font-size: var(--text-2xs);
     color: var(--butter-deep);
     background: var(--butter-soft);

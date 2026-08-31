@@ -40,7 +40,7 @@ const multiCount = all.filter((s) => s.data.episode === 'multi').length;
         <span><Icon icon={g.icon} /> {g.label}</span>
         <span class="group-count" data-filter-count>{g.items.length}</span>
       </h2>
-      <div class="grid">
+      <div class="grid card-grid">
         {g.items.map((s, idx) => (
           <StageCard
             slug={s.slug}
@@ -111,8 +111,6 @@ const multiCount = all.filter((s) => s.data.episode === 'multi').length;
     font-weight: 700;
   }
   .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: var(--space-4);
+    --card-min: 200px;
   }
 </style>

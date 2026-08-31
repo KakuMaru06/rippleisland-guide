@@ -3,6 +3,7 @@ name: "リトナのジュース祭り"
 episode: 2
 stage: 1
 icon: "🏝️"
+difficulty: 2
 ingredients:
   - tomato
   - apple

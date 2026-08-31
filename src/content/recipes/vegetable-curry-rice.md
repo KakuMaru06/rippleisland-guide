@@ -2,7 +2,7 @@
 name: "野菜カレーライス"
 icon: "🍛"
 category: "主食・軽食"
-difficulty: 1
+difficulty: 5
 ingredients:
   - item: "vegetable-curry"
     amount: "1"

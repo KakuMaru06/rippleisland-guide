@@ -2,7 +2,7 @@
 name: "パンケーキ"
 icon: "🥞"
 category: "デザート・スイーツ"
-difficulty: 1
+difficulty: 3
 ingredients:
   - item: "pancake-batter"
     amount: "1"

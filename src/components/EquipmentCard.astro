@@ -39,13 +39,13 @@ const filterText = [name, action, actionEn, slug].filter(Boolean).join(' ');
     border-radius: var(--radius-md);
     padding: 0 0 var(--space-4);
     overflow: hidden;
-    box-shadow: 0 6px 0 var(--shadow);
+    box-shadow: var(--lift-2);
     border: 2px solid var(--paper-line);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
   .worktop:hover {
     transform: translateY(-3px);
-    box-shadow: 0 9px 0 var(--shadow);
+    box-shadow: var(--lift-3);
   }
   /* 作業台の天板。木目は縞を1本だけ、下端に小口の暗いラインを添える */
   .counter-top {
@@ -79,7 +79,10 @@ const filterText = [name, action, actionEn, slug].filter(Boolean).join(' ');
     position: absolute;
     bottom: -4px;
     left: 50%;
-    transform: translateX(-50%);
+    /* 光源は左上（global.css の --lift-*）。接地影は道具の真下ではなく
+       わずかに右へ逃がす。-50% だと光源だけ真上にある扱いになり、
+       カードの落ち影が右下なのと食い違う */
+    transform: translateX(-42%);
     width: 42px;
     height: 10px;
     border-radius: 50%;
@@ -104,7 +107,8 @@ const filterText = [name, action, actionEn, slug].filter(Boolean).join(' ');
   }
   .action-tag {
     margin-top: var(--space-2);
-    font-family: var(--font-data);
+    /* 「切る (cut)」＝和文を含むので --font-data を使わない（global.css の注記）。
+       font-family は書かず --font-body の継承に任せる */
     font-size: var(--text-2xs);
     color: var(--ink-soft);
     background: var(--cream);

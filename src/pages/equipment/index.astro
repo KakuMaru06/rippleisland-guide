@@ -23,7 +23,7 @@ const all = await orderedEquipment();
 
   <FilterBar placeholder="器具名・動作で探す（例: 包丁 / 切る）" total={all.length} unit="種" />
 
-  <div class="grid">
+  <div class="grid card-grid">
     {all.map((e, idx) => (
       <EquipmentCard
         slug={e.slug}
@@ -56,8 +56,9 @@ const all = await orderedEquipment();
     margin: 0;
   }
   .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: var(--space-4);
+    --card-min: 150px;
+    /* 瓶はアイコン＋名前だけのコンパクトなカードなので、既定の下限(150px)だと
+       320px で早々に1列へ落ちて横に間延びする。ここだけ下限を下げて2列を保つ */
+    --card-floor: 120px;
   }
 </style>
